@@ -1,0 +1,16 @@
+{   {
+     "name": "Альберт и Василиса",
+     "short_name": "Альберт и Василиса",
+     "start_url": "/ourhistoryOrenburg/",
+     "scope": "/ourhistoryOrenburg/",
+     "display": "standalone",
+     "background_color": "#3a1c4a",
+     "theme_color": "#3a1c4a",
+     "icons": [
+       {
+         "src": "/ourhistoryOrenburg/icons/icon-192x192.png",
+         "sizes": "192x192",
+         "type": "image/png"
+       }
+     ]
+   }
