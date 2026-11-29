@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Альберт & Василиса</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip/dist/css/page-flip.browser.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
@@ -136,21 +137,36 @@
   }
   .quiz-input:focus { outline: none; border-color: #ff9ecb; box-shadow: 0 0 10px rgba(255,158,203,0.3); }
 
-  /* Стили для вкладки результатов */
-  .result-item {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    padding: 15px;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    text-align: left;
-  }
+  /* Результаты */
+  .result-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
   .result-name { font-weight: bold; color: #ffb3d9; font-size: 16px; }
   .result-score { font-size: 14px; opacity: 0.8; }
   .result-date { font-size: 11px; opacity: 0.5; margin-top: 4px; display: block; }
+
+  /* ================= СТИЛИ ДЛЯ КНИГИ (StPageFlip) ================= */
+  .book-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    width: 100%;
+  }
+  #book {
+    width: 100%;
+    height: 550px; /* Высота книги */
+  }
+  .book-controls {
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+  }
+  .book-controls button {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 10px 20px; border-radius: 20px;
+    cursor: pointer; font-family: inherit; transition: 0.2s;
+  }
+  .book-controls button:hover { background: rgba(255,158,203,0.3); }
 
   .float { position: fixed; bottom: -40px; pointer-events: none; z-index: 1; animation: rise linear forwards; }
   @keyframes rise { to { transform: translateY(-115vh) rotate(360deg); opacity: 0; } }
@@ -162,6 +178,7 @@
   @media (max-width: 520px) {
     .names { font-size: 26px; } .counter .num { font-size: 19px; } .message { font-size: 15px; min-height: 120px; }
     .card { padding: 30px 18px 26px; } .nav button { padding: 8px 12px; font-size: 12px; } .login-box { padding: 30px 20px; }
+    #book { height: 450px; }
   }
 </style>
 </head>
@@ -184,6 +201,7 @@
     <button class="active" data-page="home">Главная</button>
     <button data-page="messages" id="nav-messages">Признания</button>
     <button data-page="quiz">Викторина</button>
+    <button data-page="book">Книга 📖</button>
     <button data-page="results" id="nav-results" class="hidden">Результаты 🏆</button>
     <button data-page="plans">Планы</button>
     <button data-page="moments">Моменты</button>
@@ -272,13 +290,30 @@
     </div>
   </section>
 
-  <!-- РЕЗУЛЬТАТЫ (ВИДЯТ ТОЛЬКО АЛЬБЕРТ И ВАСИЛИСА) -->
+  <!-- КНИГА -->
+  <section class="page" id="page-book">
+    <div class="card">
+      <div class="title">подарок</div>
+      <div class="names" style="font-size:24px;">Meeting at the cherry tree</div>
+      
+      <div class="book-container">
+        <div id="book"></div>
+        <div class="book-controls">
+          <button onclick="prevPage()">⬅️ Назад</button>
+          <button onclick="nextPage()">Вперед ➡️</button>
+        </div>
+      </div>
+
+      <div class="signature">248 страниц любви</div>
+    </div>
+  </section>
+
+  <!-- РЕЗУЛЬТАТЫ -->
   <section class="page" id="page-results">
     <div class="card">
       <div class="title">результаты</div>
       <div class="names" style="font-size:24px;">Как вас знают гости?</div>
       <div id="results-list" style="margin-top: 24px; text-align: left;">
-        <!-- Сюда будут загружаться результаты -->
         <div style="text-align: center; opacity: 0.5; font-style: italic;">Загрузка...</div>
       </div>
       <div class="btn-row" style="margin-top:20px;">
@@ -306,11 +341,12 @@
   </section>
 </div>
 
-<!-- ПОДКЛЮЧАЕМ FIREBASE SDK -->
+<!-- ПОДКЛЮЧАЕМ БИБЛИОТЕКУ 3D-КНИГИ -->
+<script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-  // Добавляем Firestore
   import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -325,31 +361,28 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = getFirestore(app); // Инициализация базы данных
+  const db = getFirestore(app);
 
   const loginScreen = document.getElementById('login-screen');
   const mainContent = document.getElementById('main-content');
   const errorMsg = document.getElementById('error-msg');
   
   let currentRole = 'guest';
+  let pageFlipInstance = null; 
 
-  // --- ВХОД ---
   window.login = function() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     errorMsg.textContent = '';
 
     signInWithEmailAndPassword(auth, email, password)
-      .then(() => {
-        localStorage.removeItem('isGuest'); 
-      })
+      .then(() => { localStorage.removeItem('isGuest'); })
       .catch((error) => {
         errorMsg.textContent = 'Ошибка: неверный email или пароль.';
         console.error(error);
       });
   };
 
-  // --- ГОСТЬ ---
   window.loginAsGuest = function() {
     localStorage.setItem('isGuest', 'true');
     loginScreen.classList.add('hidden');
@@ -358,7 +391,6 @@
     updateCounter();
   };
 
-  // --- ВЫХОД ---
   window.logout = function() {
     localStorage.removeItem('isGuest');
     if (auth.currentUser) {
@@ -368,21 +400,16 @@
     }
   };
 
-  // --- ОТСЛЕЖИВАНИЕ СОСТОЯНИЯ ---
   onAuthStateChanged(auth, (user) => {
     const isGuest = localStorage.getItem('isGuest') === 'true';
-    
     if (user) {
       localStorage.removeItem('isGuest');
       loginScreen.classList.add('hidden');
       mainContent.classList.remove('hidden');
-      
       const email = user.email;
       let role = 'guest';
-
       if (email === 'albert@gmail.com') role = 'albert';
       else if (email === 'vasilisa@gmail.com') role = 'vasilisa';
-
       setRoleUI(role);
       updateCounter(); 
     } else if (isGuest) {
@@ -396,13 +423,11 @@
     }
   });
 
-  // --- ПРИМЕНЕНИЕ РОЛИ ---
   function setRoleUI(role) {
     currentRole = role;
-    
     document.getElementById('albert-secret').classList.add('hidden');
     document.getElementById('vasilisa-secret').classList.add('hidden');
-    document.getElementById('nav-results').classList.add('hidden'); // Скрываем результаты по умолчанию
+    document.getElementById('nav-results').classList.add('hidden');
 
     if (role === 'guest') {
       document.getElementById('private-nicknames').classList.add('hidden');
@@ -416,21 +441,14 @@
       document.getElementById('guest-message').classList.add('hidden');
       document.getElementById('nav-messages').style.display = 'block';
       document.getElementById('quiz-subtitle').textContent = "Как хорошо ты меня знаешь?";
-      
-      // Показываем вкладку результатов для своих
       document.getElementById('nav-results').classList.remove('hidden');
-
-      if (role === 'albert') {
-        document.getElementById('albert-secret').classList.remove('hidden');
-      } else if (role === 'vasilisa') {
-        document.getElementById('vasilisa-secret').classList.remove('hidden');
-      }
+      if (role === 'albert') document.getElementById('albert-secret').classList.remove('hidden');
+      else if (role === 'vasilisa') document.getElementById('vasilisa-secret').classList.remove('hidden');
     }
     startQuiz();
   }
 
   const START_DATE = new Date(2023, 6, 14, 0, 0, 0);
-
   const messages = [
     "Зайка, между Мирным и Оренбургом ~1700 км. Но ты всё равно ближе всех.",
     "Булочка с маком, ты — самая сладкая часть моего дня. Даже на расстоянии.",
@@ -484,15 +502,12 @@
       btn.classList.add('active');
       document.getElementById('page-' + btn.dataset.page).classList.add('active');
       
-      // Если открыли вкладку результатов - загружаем данные
-      if (btn.dataset.page === 'results') {
-        loadResults();
-      }
+      if (btn.dataset.page === 'results') loadResults();
+      if (btn.dataset.page === 'book' && !pageFlipInstance) initBook();
     });
   });
 
-  // ====== ВИКТОРИНА ======
-  
+  // ВИКТОРИНА
   const privateQuizData = [
     { q: "Когда мы начали встречаться?", options: ["14 июля 2023", "14 июня 2023", "14 июля 2024", "1 сентября 2023"], correct: 0 },
     { q: "В каком городе живёт Альберт?", options: ["Оренбург", "Мирный", "Архангельск", "Москва"], correct: 1 },
@@ -513,29 +528,19 @@
   window.renderQuiz = function() {
     const progress = document.getElementById('quiz-progress'), qEl = document.getElementById('quiz-q'), optsEl = document.getElementById('quiz-options');
     const nameBox = document.getElementById('guest-name-box'), thanksBox = document.getElementById('guest-thanks'), restartBtn = document.getElementById('quiz-restart-btn');
-    
     if (!progress) return;
-    
-    nameBox.classList.add('hidden');
-    thanksBox.classList.add('hidden');
-    restartBtn.style.display = 'flex';
+    nameBox.classList.add('hidden'); thanksBox.classList.add('hidden'); restartBtn.style.display = 'flex';
 
     if (quizIndex >= currentQuizData.length) {
       progress.textContent = 'Результат';
       qEl.textContent = `Правильно: ${quizScore} из ${currentQuizData.length}! 💖`;
       optsEl.innerHTML = '';
-      
-      if (currentRole === 'guest') {
-        nameBox.classList.remove('hidden');
-        restartBtn.style.display = 'none'; 
-      }
+      if (currentRole === 'guest') { nameBox.classList.remove('hidden'); restartBtn.style.display = 'none'; }
       return;
     }
 
     progress.textContent = `Вопрос ${quizIndex + 1} / ${currentQuizData.length}`;
-    const item = currentQuizData[quizIndex]; 
-    qEl.textContent = item.q; 
-    optsEl.innerHTML = '';
+    const item = currentQuizData[quizIndex]; qEl.textContent = item.q; optsEl.innerHTML = '';
     
     item.options.forEach((opt, i) => {
       const b = document.createElement('button'); b.textContent = opt;
@@ -553,81 +558,76 @@
   };
 
   window.startQuiz = function() { 
-    quizIndex = 0; 
-    quizScore = 0; 
+    quizIndex = 0; quizScore = 0; 
     currentQuizData = (currentRole === 'guest') ? guestQuizData : privateQuizData;
     window.renderQuiz(); 
   };
-  
   if (document.getElementById('quiz-progress')) window.renderQuiz();
 
-  // Отправка имени гостем в БАЗУ ДАННЫХ
   window.submitGuestName = async function() {
     const nameInput = document.getElementById('guest-name-input');
     const name = nameInput.value.trim();
-    if (!name) {
-      alert("Пожалуйста, введите ваше имя, брат!");
-      return;
-    }
+    if (!name) { alert("Пожалуйста, введите ваше имя!"); return; }
     
-    const nameBox = document.getElementById('guest-name-box');
-    const thanksBox = document.getElementById('guest-thanks');
-    const thanksText = document.getElementById('guest-thanks-text');
-    const restartBtn = document.getElementById('quiz-restart-btn');
+    const nameBox = document.getElementById('guest-name-box'), thanksBox = document.getElementById('guest-thanks');
+    const thanksText = document.getElementById('guest-thanks-text'), restartBtn = document.getElementById('quiz-restart-btn');
     
-    nameBox.classList.add('hidden');
-    thanksBox.classList.remove('hidden');
-    restartBtn.style.display = 'flex';
-    
+    nameBox.classList.add('hidden'); thanksBox.classList.remove('hidden'); restartBtn.style.display = 'flex';
     thanksText.innerHTML = `Спасибо, <b>${name}</b>!<br>Твой результат: <b>${quizScore} из ${currentQuizData.length}</b>.<br><br>Альберт и Василиса теперь знают, как хорошо ты их знаешь! 🎉`;
     
-    // Отправляем в Firebase
     try {
       await addDoc(collection(db, "quiz_results"), {
-        name: name,
-        score: quizScore,
-        total: currentQuizData.length,
-        date: new Date().toLocaleString('ru-RU')
+        name: name, score: quizScore, total: currentQuizData.length, date: new Date().toLocaleString('ru-RU')
       });
-      console.log("Результат сохранен в базу!");
-    } catch (e) {
-      console.error("Ошибка сохранения: ", e);
-      alert("Ошибка соединения с базой. Но твой результат: " + quizScore);
-    }
+    } catch (e) { console.error("Ошибка сохранения: ", e); }
   };
 
-  // Загрузка результатов из БАЗЫ ДАННЫХ
   window.loadResults = async function() {
     const list = document.getElementById('results-list');
     list.innerHTML = '<div style="text-align: center; opacity: 0.5;">Загрузка...</div>';
-    
     try {
       const querySnapshot = await getDocs(query(collection(db, "quiz_results"), orderBy("date", "desc")));
       let html = '';
-      
-      if (querySnapshot.empty) {
-        list.innerHTML = '<div style="text-align: center; opacity: 0.5; font-style: italic;">Пока никто не проходил викторину. Гости, вы где?</div>';
-        return;
-      }
-
+      if (querySnapshot.empty) { list.innerHTML = '<div style="text-align: center; opacity: 0.5; font-style: italic;">Пока никто не проходил викторину. Гости, вы где?</div>'; return; }
       querySnapshot.forEach((doc) => {
         const data = doc.data();
-        html += `
-          <div class="result-item">
-            <div>
-              <div class="result-name">${data.name}</div>
-              <div class="result-date">${data.date}</div>
-            </div>
-            <div class="result-score">${data.score} / ${data.total}</div>
-          </div>
-        `;
+        html += `<div class="result-item"><div><div class="result-name">${data.name}</div><div class="result-date">${data.date}</div></div><div class="result-score">${data.score} / ${data.total}</div></div>`;
       });
       list.innerHTML = html;
-    } catch (e) {
-      console.error("Ошибка загрузки: ", e);
-      list.innerHTML = '<div style="text-align: center; color: #ff6b6b;">Ошибка загрузки. Проверь правила Firestore.</div>';
-    }
+    } catch (e) { list.innerHTML = '<div style="text-align: center; color: #ff6b6b;">Ошибка загрузки. Проверь правила Firestore.</div>'; }
   };
+
+  // ИНИЦИАЛИЗАЦИЯ КНИГИ
+  function initBook() {
+    pageFlipInstance = new St.PageFlip(document.getElementById('book'), {
+      width: 400, 
+      height: 580, // Высота под твою обложку
+      size: "stretch", 
+      minWidth: 315, 
+      maxWidth: 600, 
+      minHeight: 420, 
+      maxHeight: 800,
+      maxShadowOpacity: 0.5, 
+      showCover: true, 
+      mobileScrollSupport: false
+    });
+
+    const pages = [];
+    
+    // 1. Обложка
+    pages.push('pages/cover.jpg');
+
+    // 2. 248 страниц (с пробелами и скобками, как их сделала Windows)
+    for (let i = 1; i <= 248; i++) {
+      const imgUrl = `pages/page (${i}).jpg`;
+      pages.push(imgUrl);
+    }
+
+    pageFlipInstance.loadFromImages(pages);
+  }
+
+  window.nextPage = function() { if (pageFlipInstance) pageFlipInstance.flipNext(); };
+  window.prevPage = function() { if (pageFlipInstance) pageFlipInstance.flipPrevious(); };
 
   // Визуальные эффекты
   const symbols = ['❤️', '💕', '✨', '💖', '🤍'];
