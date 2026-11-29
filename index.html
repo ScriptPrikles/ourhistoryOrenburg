@@ -621,6 +621,630 @@
     for (let i = 1; i <= 248; i++) {
       const imgUrl = `pages/page (${i}).jpg`;
       pages.push(imgUrl);
+  <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Альберт & Василиса</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip/dist/css/page-flip.browser.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 15%, #3a1c4a, #150a1f 65%),
+                radial-gradient(circle at 85% 85%, #1c2a4a, transparent 50%);
+    font-family: 'Georgia', serif;
+    color: #f5e9f7;
+    overflow-x: hidden;
+    padding: 20px 16px 40px;
+    position: relative;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Экран входа */
+  .login-overlay {
+    position: fixed; inset: 0; z-index: 10000;
+    background: rgba(15, 10, 25, 0.95);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+  .login-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 40px 30px; border-radius: 24px; text-align: center;
+    max-width: 400px; width: 100%;
+  }
+  .login-box h2 { font-size: 24px; margin-bottom: 20px; font-weight: normal; }
+  .login-box input {
+    width: 100%; padding: 14px; margin-bottom: 14px;
+    background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; color: #fff; font-family: inherit; font-size: 15px;
+  }
+  .login-box input:focus { outline: none; border-color: #ff9ecb; }
+  .login-btn {
+    width: 100%; padding: 15px; margin-top: 10px;
+    background: linear-gradient(135deg, #b03a6a, #7a2a8a);
+    border: none; border-radius: 12px; color: #fff; font-size: 16px; font-family: inherit;
+    cursor: pointer; transition: 0.2s;
+  }
+  .login-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+  
+  .login-btn.guest {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #ccc;
+    margin-top: 15px;
+  }
+  .login-btn.guest:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  .error-msg { color: #ff6b6b; font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+  /* Навигация */
+  .nav {
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50px; padding: 6px; backdrop-filter: blur(10px);
+    position: relative; z-index: 2;
+  }
+  .nav button {
+    padding: 10px 18px; font-size: 13px; font-family: inherit;
+    color: #f5e9f7; background: transparent; border: none;
+    border-radius: 50px; cursor: pointer; transition: all 0.25s ease;
+  }
+  .nav button:hover { background: rgba(255,255,255,0.08); }
+  .nav button.active { background: linear-gradient(135deg, #b03a6a, #7a2a8a); box-shadow: 0 6px 18px rgba(176,58,106,0.4); }
+  .nav button.logout { color: #ff9ecb; margin-left: auto; }
+
+  .page { display: none; animation: fadeIn 0.5s ease both; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    padding: 40px 30px 32px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 24px; backdrop-filter: blur(14px); text-align: center;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.55); position: relative; z-index: 2;
+  }
+
+  .title { font-size: 13px; letter-spacing: 6px; text-transform: uppercase; opacity: 0.6; margin-bottom: 6px; }
+  .names {
+    font-size: 34px; line-height: 1.2; margin-bottom: 6px;
+    background: linear-gradient(90deg, #ff9ecb, #c58fff, #ff9ecb);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 4s linear infinite; background-size: 200% auto;
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+  .cities { font-size: 13px; opacity: 0.65; margin-bottom: 6px; letter-spacing: 1px; }
+  .cities .arrow { color: #ff9ecb; margin: 0 8px; font-weight: bold; }
+  
+  .hometown { font-size: 11px; letter-spacing: 1px; opacity: 0.5; margin-bottom: 16px; text-transform: uppercase; }
+
+  .nicknames { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; }
+  .nicknames .tag { padding: 5px 12px; border-radius: 30px; background: rgba(255,158,203,0.12); border: 1px solid rgba(255,158,203,0.3); color: #ffb3d9; transition: transform 0.4s ease; }
+  .nicknames .tag.to-me { background: rgba(143,211,255,0.12); border-color: rgba(143,211,255,0.3); color: #8fd3ff; }
+
+  .heart { font-size: 40px; display: inline-block; animation: beat 1.4s ease-in-out infinite; margin: 12px 0; }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.2); } 40% { transform: scale(0.95); } 60% { transform: scale(1.12); } }
+
+  .counter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 22px; }
+  .counter .unit { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px 6px; }
+  .counter .num { font-size: 24px; font-weight: bold; color: #ffb3d9; font-family: 'Courier New', monospace; display: block; }
+  .counter .label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.55; margin-top: 4px; display: block; }
+
+  .message { font-size: 18px; line-height: 1.6; min-height: 100px; display: flex; align-items: center; justify-content: center; font-style: italic; transition: opacity 0.5s ease, transform 0.5s ease; padding: 0 6px; }
+  .message.fade { opacity: 0; transform: translateY(8px); }
+  
+  .guest-msg { color: #aaa; font-size: 15px; margin: 20px 0; line-height: 1.6; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  button.main-btn { padding: 12px 24px; font-size: 14px; font-family: inherit; color: #fff; background: linear-gradient(135deg, #b03a6a, #7a2a8a); border: none; border-radius: 50px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.3s ease; box-shadow: 0 8px 24px rgba(176,58,106,0.4); }
+  button.main-btn.alt { background: linear-gradient(135deg, #2a4a7a, #5a2a8a); box-shadow: 0 8px 24px rgba(60,90,176,0.4); }
+  button.main-btn:hover { transform: translateY(-2px); }
+
+  .signature { margin-top: 22px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.45; }
+
+  .placeholder { padding: 50px 20px; text-align: center; opacity: 0.7; font-style: italic; line-height: 1.7; }
+  .placeholder .big { font-size: 44px; margin-bottom: 12px; display: block; }
+  .placeholder .hint { font-size: 12px; opacity: 0.55; margin-top: 14px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Поля для викторины */
+  .quiz-input {
+    width: 100%; padding: 14px; margin-top: 15px; margin-bottom: 10px;
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,158,203,0.5);
+    border-radius: 10px; color: #fff; font-family: inherit; font-size: 15px; text-align: center;
+  }
+  .quiz-input:focus { outline: none; border-color: #ff9ecb; box-shadow: 0 0 10px rgba(255,158,203,0.3); }
+
+  /* Результаты */
+  .result-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+  .result-name { font-weight: bold; color: #ffb3d9; font-size: 16px; }
+  .result-score { font-size: 14px; opacity: 0.8; }
+  .result-date { font-size: 11px; opacity: 0.5; margin-top: 4px; display: block; }
+
+  /* ================= СТИЛИ ДЛЯ КНИГИ (StPageFlip) ================= */
+  .book-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    width: 100%;
+  }
+  #book {
+    width: 100%;
+    height: 550px; /* Высота книги */
+  }
+  .book-controls {
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+  }
+  .book-controls button {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 10px 20px; border-radius: 20px;
+    cursor: pointer; font-family: inherit; transition: 0.2s;
+  }
+  .book-controls button:hover { background: rgba(255,158,203,0.3); }
+
+  .float { position: fixed; bottom: -40px; pointer-events: none; z-index: 1; animation: rise linear forwards; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(360deg); opacity: 0; } }
+  .star { position: fixed; background: #fff; border-radius: 50%; opacity: 0.6; pointer-events: none; animation: twinkle 3s ease-in-out infinite; z-index: 0; }
+  @keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.2); } }
+  .spark { position: fixed; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 9999; animation: burst 1.1s ease-out forwards; }
+  @keyframes burst { from { transform: translate(0,0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+
+  @media (max-width: 520px) {
+    .names { font-size: 26px; } .counter .num { font-size: 19px; } .message { font-size: 15px; min-height: 120px; }
+    .card { padding: 30px 18px 26px; } .nav button { padding: 8px 12px; font-size: 12px; } .login-box { padding: 30px 20px; }
+    #book { height: 450px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div class="login-overlay" id="login-screen">
+  <div class="login-box">
+    <h2>Вход на сайт</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Пароль">
+    <button class="login-btn" onclick="login()">Войти</button>
+    <button class="login-btn guest" onclick="loginAsGuest()">Войти как гость</button>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="main-content">
+  <nav class="nav">
+    <button class="active" data-page="home">Главная</button>
+    <button data-page="messages" id="nav-messages">Признания</button>
+    <button data-page="quiz">Викторина</button>
+    <button data-page="book">Книга 📖</button>
+    <button data-page="results" id="nav-results" class="hidden">Результаты 🏆</button>
+    <button data-page="plans">Планы</button>
+    <button data-page="moments">Моменты</button>
+    <button class="logout" onclick="logout()">Выйти 🚪</button>
+  </nav>
+
+  <!-- ГЛАВНАЯ -->
+  <section class="page active" id="page-home">
+    <div class="card">
+      <div class="title">с 14 июля 2023</div>
+      <div class="names">Альберт & Василиса</div>
+      <div class="cities">Мирный <span class="arrow">→</span> Оренбург</div>
+      <div class="hometown">Оба родом из Соль-Илецка · Школа №5</div>
+
+      <div id="private-nicknames">
+        <div class="nicknames"><span class="tag">зайка</span><span class="tag">малыш</span><span class="tag">булочка с маком</span></div>
+        <div class="nicknames"><span class="tag to-me">диванчик</span><span class="tag to-me">зайчик</span><span class="tag to-me">котик</span></div>
+      </div>
+
+      <div class="heart">❤️</div>
+
+      <div class="counter">
+        <div class="unit"><span class="num" id="days">0</span><span class="label">дней</span></div>
+        <div class="unit"><span class="num" id="hours">0</span><span class="label">часов</span></div>
+        <div class="unit"><span class="num" id="minutes">0</span><span class="label">минут</span></div>
+        <div class="unit"><span class="num" id="seconds">0</span><span class="label">секунд</span></div>
+      </div>
+
+      <div id="private-message">
+        <div class="message" id="message">Загрузка...</div>
+        <div class="btn-row">
+          <button class="main-btn" onclick="nextMessage()">Ещё одно 💌</button>
+          <button class="main-btn alt" onclick="fireworks(event)">Салют 🎆</button>
+        </div>
+      </div>
+
+      <div id="guest-message" class="guest-msg hidden">
+        Это личный сайт Альберта и Василисы. Здесь хранятся их воспоминания и планы. <br><br>
+        Гостям тут рады, но самое сокровенное — только для них двоих. 😉
+      </div>
+
+      <div id="albert-secret" class="hidden" style="margin-top:20px; padding:15px; border:1px dashed #8fd3ff; border-radius:12px; font-size:14px; color:#8fd3ff;">
+        🛡️ <b>Панель Админа:</b> Ты вошел как Альберт. Здесь ты можешь редактировать код на GitHub, чтобы добавлять новые признания. Не подведи, диванчик.
+      </div>
+
+      <div id="vasilisa-secret" class="hidden" style="margin-top:20px; padding:15px; border:1px dashed #ff9ecb; border-radius:12px; font-size:14px; color:#ffb3d9;">
+        💖 <b>Только для тебя, зайка:</b> Альберт очень старался, когда делал этот сайт. Надеюсь, ты улыбнулась. Он тебя очень любит.
+      </div>
+
+      <div class="signature">~1700 км · одно сердце на двоих</div>
+    </div>
+  </section>
+
+  <!-- ПРИЗНАНИЯ -->
+  <section class="page" id="page-messages">
+    <div class="card">
+      <div class="title">признания</div>
+      <div class="names" style="font-size:26px;">Каждое — тебе</div>
+      <div class="message" id="message-big" style="min-height:200px;font-size:19px;">Загрузка...</div>
+      <div class="btn-row"><button class="main-btn" onclick="nextMessageBig()">Следующее 💌</button></div>
+      <div class="signature">булочка с маком · зайка · малыш</div>
+    </div>
+  </section>
+
+  <!-- ВИКТОРИНА -->
+  <section class="page" id="page-quiz">
+    <div class="card">
+      <div class="title" id="quiz-title">викторина</div>
+      <div class="names" id="quiz-subtitle" style="font-size:24px;">Как хорошо ты меня знаешь?</div>
+      <div id="quiz-box" style="margin-top:24px;">
+        <div class="quiz-progress" id="quiz-progress" style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.5; margin-bottom: 16px;">Вопрос 1 / 5</div>
+        <div class="quiz-q" id="quiz-q" style="font-size: 17px; line-height: 1.5; margin-bottom: 20px;">Загрузка...</div>
+        <div class="quiz-options" id="quiz-options" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        
+        <div id="guest-name-box" class="hidden">
+          <input type="text" id="guest-name-input" class="quiz-input" placeholder="Введите ваше имя">
+          <button class="main-btn" onclick="submitGuestName()">Отправить результат</button>
+        </div>
+        
+        <div id="guest-thanks" class="hidden" style="margin-top: 20px; padding: 20px; background: rgba(255,158,203,0.1); border: 1px solid rgba(255,158,203,0.3); border-radius: 16px;">
+          <div style="font-size: 30px; margin-bottom: 10px;">💌</div>
+          <div id="guest-thanks-text" style="font-size: 16px; line-height: 1.6;"></div>
+        </div>
+      </div>
+      <div class="btn-row" id="quiz-restart-btn" style="margin-top:20px;"><button class="main-btn" onclick="startQuiz()">Начать заново 🔄</button></div>
+    </div>
+  </section>
+
+  <!-- КНИГА -->
+  <section class="page" id="page-book">
+    <div class="card">
+      <div class="title">подарок</div>
+      <div class="names" style="font-size:24px;">Meeting at the cherry tree</div>
+      
+      <div class="book-container">
+        <div id="book"></div>
+        <div class="book-controls">
+          <button onclick="prevPage()">⬅️ Назад</button>
+          <button onclick="nextPage()">Вперед ➡️</button>
+        </div>
+      </div>
+
+      <div class="signature">248 страниц любви</div>
+    </div>
+  </section>
+
+  <!-- РЕЗУЛЬТАТЫ -->
+  <section class="page" id="page-results">
+    <div class="card">
+      <div class="title">результаты</div>
+      <div class="names" style="font-size:24px;">Как вас знают гости?</div>
+      <div id="results-list" style="margin-top: 24px; text-align: left;">
+        <div style="text-align: center; opacity: 0.5; font-style: italic;">Загрузка...</div>
+      </div>
+      <div class="btn-row" style="margin-top:20px;">
+        <button class="main-btn" onclick="loadResults()">Обновить список 🔄</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПЛАНЫ -->
+  <section class="page" id="page-plans">
+    <div class="card">
+      <div class="title">наши планы</div>
+      <div class="names" style="font-size:24px;">Что мы сделаем вместе</div>
+      <div class="placeholder"><span class="big">🗺</span>Скоро здесь появится список наших планов.<div class="hint">скоро здесь будет список</div></div>
+    </div>
+  </section>
+
+  <!-- МОМЕНТЫ -->
+  <section class="page" id="page-moments">
+    <div class="card">
+      <div class="title">наши моменты</div>
+      <div class="names" style="font-size:24px;">Фотографии и воспоминания</div>
+      <div class="placeholder"><span class="big">📸</span>Тут будут наши фотографии.<div class="hint">галерея скоро появится</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ПОДКЛЮЧАЕМ БИБЛИОТЕКУ 3D-КНИГИ -->
+<script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD1bB3UCD2tan-OEOZkcn1KuauMgMiW8nw",
+    authDomain: "ourhistoryorenburg.firebaseapp.com",
+    projectId: "ourhistoryorenburg",
+    storageBucket: "ourhistoryorenburg.firebasestorage.app",
+    messagingSenderId: "93260093501",
+    appId: "1:93260093501:web:5de0a18f3d6d0d5fb5b254",
+    measurementId: "G-7HV862CH9V"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const loginScreen = document.getElementById('login-screen');
+  const mainContent = document.getElementById('main-content');
+  const errorMsg = document.getElementById('error-msg');
+  
+  let currentRole = 'guest';
+  let pageFlipInstance = null; 
+
+  window.login = function() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    errorMsg.textContent = '';
+
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => { localStorage.removeItem('isGuest'); })
+      .catch((error) => {
+        errorMsg.textContent = 'Ошибка: неверный email или пароль.';
+        console.error(error);
+      });
+  };
+
+  window.loginAsGuest = function() {
+    localStorage.setItem('isGuest', 'true');
+    loginScreen.classList.add('hidden');
+    mainContent.classList.remove('hidden');
+    setRoleUI('guest');
+    updateCounter();
+  };
+
+  window.logout = function() {
+    localStorage.removeItem('isGuest');
+    if (auth.currentUser) {
+      signOut(auth).then(() => { location.reload(); });
+    } else {
+      location.reload();
+    }
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    const isGuest = localStorage.getItem('isGuest') === 'true';
+    if (user) {
+      localStorage.removeItem('isGuest');
+      loginScreen.classList.add('hidden');
+      mainContent.classList.remove('hidden');
+      const email = user.email;
+      let role = 'guest';
+      if (email === 'albert@gmail.com') role = 'albert';
+      else if (email === 'vasilisa@gmail.com') role = 'vasilisa';
+      setRoleUI(role);
+      updateCounter(); 
+    } else if (isGuest) {
+      loginScreen.classList.add('hidden');
+      mainContent.classList.remove('hidden');
+      setRoleUI('guest');
+      updateCounter();
+    } else {
+      loginScreen.classList.remove('hidden');
+      mainContent.classList.add('hidden');
+    }
+  });
+
+  function setRoleUI(role) {
+    currentRole = role;
+    document.getElementById('albert-secret').classList.add('hidden');
+    document.getElementById('vasilisa-secret').classList.add('hidden');
+    document.getElementById('nav-results').classList.add('hidden');
+
+    if (role === 'guest') {
+      document.getElementById('private-nicknames').classList.add('hidden');
+      document.getElementById('private-message').classList.add('hidden');
+      document.getElementById('guest-message').classList.remove('hidden');
+      document.getElementById('nav-messages').style.display = 'none'; 
+      // Книгу оставляем видимой для всех!
+      document.getElementById('quiz-subtitle').textContent = "Насколько хорошо вы знаете Альберта и Василису?";
+    } else {
+      document.getElementById('private-nicknames').classList.remove('hidden');
+      document.getElementById('private-message').classList.remove('hidden');
+      document.getElementById('guest-message').classList.add('hidden');
+      document.getElementById('nav-messages').style.display = 'block';
+      document.getElementById('quiz-subtitle').textContent = "Как хорошо ты меня знаешь?";
+      document.getElementById('nav-results').classList.remove('hidden');
+      if (role === 'albert') document.getElementById('albert-secret').classList.remove('hidden');
+      else if (role === 'vasilisa') document.getElementById('vasilisa-secret').classList.remove('hidden');
+    }
+    startQuiz();
+  }
+
+  const START_DATE = new Date(2023, 6, 14, 0, 0, 0);
+  const messages = [
+    "Зайка, между Мирным и Оренбургом ~1700 км. Но ты всё равно ближе всех.",
+    "Булочка с маком, ты — самая сладкая часть моего дня. Даже на расстоянии.",
+    "Малыш, 14 июля 2023 — день, когда карта мира стала меньше, а сердце — больше.",
+    "Зайка, я не искал повода. Повод — это ты. И это навсегда.",
+    "Ты в Оренбурге, я в Мирном. Но моё «доброе утро» всё равно твоё, малыш.",
+    "Булочка с маком, говорят, расстояние убивает любовь. Врут. Оно проверяет. Мы прошли.",
+    "Зайка, ты — мой любимый человек на расстоянии одного звонка.",
+    "Альберт из Мирного, Василиса из Оренбурга. А история — наша, малыш.",
+    "Если бы я выбирал, где просыпаться, — это был бы твой город, зайка.",
+    "Зайка, диванчик скучает. Это я, если что. Твой диванчик.",
+    "Булочка с маком, мы же с тобой из одного города. Соль-Илецк навсегда в сердце.",
+    "Малыш, школа №5, техникум, 8 класс... И всё равно судьба свела нас вместе.",
+    "Зайка, спасибо, что ты есть. Просто есть. Этого уже достаточно.",
+    "Ты моё «спокойной ночи» и моё «доброе утро». Всё остальное — детали, малыш.",
+    "Даже в самый серый день у меня есть ты. И это уже праздник, зайка."
+  ];
+
+  let lastIndex = -1;
+  const msgEl = document.getElementById('message');
+  window.nextMessage = function() {
+    let i; do { i = Math.floor(Math.random() * messages.length); } while (i === lastIndex && messages.length > 1);
+    lastIndex = i; msgEl.classList.add('fade');
+    setTimeout(() => { msgEl.textContent = messages[i]; msgEl.classList.remove('fade'); }, 320);
+  };
+  if (msgEl) { msgEl.textContent = messages[0]; lastIndex = 0; setInterval(window.nextMessage, 10000); }
+
+  let bigIndex = -1;
+  const msgBig = document.getElementById('message-big');
+  window.nextMessageBig = function() {
+    let i; do { i = Math.floor(Math.random() * messages.length); } while (i === bigIndex && messages.length > 1);
+    bigIndex = i; msgBig.classList.add('fade');
+    setTimeout(() => { msgBig.textContent = messages[i]; msgBig.classList.remove('fade'); }, 320);
+  };
+  if (msgBig) { msgBig.textContent = messages[1]; bigIndex = 1; }
+
+  function updateCounter() {
+    if (!document.getElementById('days')) return;
+    const diff = new Date() - START_DATE;
+    const totalSec = Math.floor(diff / 1000);
+    document.getElementById('days').textContent = Math.floor(totalSec / 86400);
+    document.getElementById('hours').textContent = Math.floor((totalSec % 86400) / 3600);
+    document.getElementById('minutes').textContent = Math.floor((totalSec % 3600) / 60);
+    document.getElementById('seconds').textContent = totalSec % 60;
+  }
+
+  document.querySelectorAll('.nav button[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('page-' + btn.dataset.page).classList.add('active');
+      
+      if (btn.dataset.page === 'results') loadResults();
+      if (btn.dataset.page === 'book' && !pageFlipInstance) initBook();
+    });
+  });
+
+  // ВИКТОРИНА
+  const privateQuizData = [
+    { q: "Когда мы начали встречаться?", options: ["14 июля 2023", "14 июня 2023", "14 июля 2024", "1 сентября 2023"], correct: 0 },
+    { q: "В каком городе живёт Альберт?", options: ["Оренбург", "Мирный", "Архангельск", "Москва"], correct: 1 },
+    { q: "В каком городе живёт Василиса?", options: ["Мирный", "Оренбург", "Казань", "Самара"], correct: 1 }
+  ];
+
+  const guestQuizData = [
+    { q: "В каком городе родились и выросли Альберт и Василиса?", options: ["Оренбург", "Соль-Илецк", "Мирный", "Архангельск"], correct: 1 },
+    { q: "В какой школе они оба учились?", options: ["Школа №1", "Школа №5", "Школа №7", "Школа №3"], correct: 1 },
+    { q: "Когда они начали встречаться?", options: ["14 июля 2023", "14 июня 2023", "14 июля 2024", "1 сентября 2023"], correct: 0 },
+    { q: "Как Альберт обычно называет Василису?", options: ["Солнышко", "Булочка с маком", "Рыбка", "Звёздочка"], correct: 1 },
+    { q: "Как Василиса обычно называет Альберта?", options: ["Медвежонок", "Диванчик", "Тигр", "Пингвин"], correct: 1 }
+  ];
+
+  let quizIndex = 0, quizScore = 0;
+  let currentQuizData = privateQuizData;
+
+  window.renderQuiz = function() {
+    const progress = document.getElementById('quiz-progress'), qEl = document.getElementById('quiz-q'), optsEl = document.getElementById('quiz-options');
+    const nameBox = document.getElementById('guest-name-box'), thanksBox = document.getElementById('guest-thanks'), restartBtn = document.getElementById('quiz-restart-btn');
+    if (!progress) return;
+    nameBox.classList.add('hidden'); thanksBox.classList.add('hidden'); restartBtn.style.display = 'flex';
+
+    if (quizIndex >= currentQuizData.length) {
+      progress.textContent = 'Результат';
+      qEl.textContent = `Правильно: ${quizScore} из ${currentQuizData.length}! 💖`;
+      optsEl.innerHTML = '';
+      if (currentRole === 'guest') { nameBox.classList.remove('hidden'); restartBtn.style.display = 'none'; }
+      return;
+    }
+
+    progress.textContent = `Вопрос ${quizIndex + 1} / ${currentQuizData.length}`;
+    const item = currentQuizData[quizIndex]; qEl.textContent = item.q; optsEl.innerHTML = '';
+    
+    item.options.forEach((opt, i) => {
+      const b = document.createElement('button'); b.textContent = opt;
+      b.style.cssText = "padding: 13px 18px; font-size: 14px; font-family: inherit; color: #f5e9f7; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; cursor: pointer; text-align: left; transition: 0.2s;";
+      b.onmouseover = () => b.style.background = 'rgba(255,255,255,0.12)';
+      b.onmouseout = () => b.style.background = 'rgba(255,255,255,0.06)';
+      b.onclick = () => {
+        if (b.disabled) return; [...optsEl.children].forEach(c => c.disabled = true);
+        if (i === item.correct) { b.style.background = 'rgba(80, 200, 120, 0.25)'; quizScore++; }
+        else { b.style.background = 'rgba(220, 80, 80, 0.25)'; optsEl.children[item.correct].style.background = 'rgba(80, 200, 120, 0.25)'; }
+        setTimeout(() => { quizIndex++; window.renderQuiz(); }, 1100);
+      };
+      optsEl.appendChild(b);
+    });
+  };
+
+  window.startQuiz = function() { 
+    quizIndex = 0; quizScore = 0; 
+    currentQuizData = (currentRole === 'guest') ? guestQuizData : privateQuizData;
+    window.renderQuiz(); 
+  };
+  if (document.getElementById('quiz-progress')) window.renderQuiz();
+
+  window.submitGuestName = async function() {
+    const nameInput = document.getElementById('guest-name-input');
+    const name = nameInput.value.trim();
+    if (!name) { alert("Пожалуйста, введите ваше имя!"); return; }
+    
+    const nameBox = document.getElementById('guest-name-box'), thanksBox = document.getElementById('guest-thanks');
+    const thanksText = document.getElementById('guest-thanks-text'), restartBtn = document.getElementById('quiz-restart-btn');
+    
+    nameBox.classList.add('hidden'); thanksBox.classList.remove('hidden'); restartBtn.style.display = 'flex';
+    thanksText.innerHTML = `Спасибо, <b>${name}</b>!<br>Твой результат: <b>${quizScore} из ${currentQuizData.length}</b>.<br><br>Альберт и Василиса теперь знают, как хорошо ты их знаешь! 🎉`;
+    
+    try {
+      await addDoc(collection(db, "quiz_results"), {
+        name: name, score: quizScore, total: currentQuizData.length, date: new Date().toLocaleString('ru-RU')
+      });
+    } catch (e) { console.error("Ошибка сохранения: ", e); }
+  };
+
+  window.loadResults = async function() {
+    const list = document.getElementById('results-list');
+    list.innerHTML = '<div style="text-align: center; opacity: 0.5;">Загрузка...</div>';
+    try {
+      const querySnapshot = await getDocs(query(collection(db, "quiz_results"), orderBy("date", "desc")));
+      let html = '';
+      if (querySnapshot.empty) { list.innerHTML = '<div style="text-align: center; opacity: 0.5; font-style: italic;">Пока никто не проходил викторину. Гости, вы где?</div>'; return; }
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        html += `<div class="result-item"><div><div class="result-name">${data.name}</div><div class="result-date">${data.date}</div></div><div class="result-score">${data.score} / ${data.total}</div></div>`;
+      });
+      list.innerHTML = html;
+    } catch (e) { list.innerHTML = '<div style="text-align: center; color: #ff6b6b;">Ошибка загрузки. Проверь правила Firestore.</div>'; }
+  };
+
+  // ИНИЦИАЛИЗАЦИЯ КНИГИ
+  function initBook() {
+    pageFlipInstance = new St.PageFlip(document.getElementById('book'), {
+      width: 400, 
+      height: 600, // Идеальные пропорции для обложки 800x1200
+      size: "stretch", 
+      minWidth: 315, 
+      maxWidth: 600, 
+      minHeight: 420, 
+      maxHeight: 800,
+      maxShadowOpacity: 0.5, 
+      showCover: true, 
+      mobileScrollSupport: false
+    });
+
+    const pages = [];
+    
+    // 1. Обложка
+    pages.push('pages/cover.jpg');
+
+    // 2. 248 страниц
+    for (let i = 1; i <= 248; i++) {
+      const imgUrl = `pages/page (${i}).jpg`;
+      pages.push(imgUrl);
     }
 
     pageFlipInstance.loadFromImages(pages);
