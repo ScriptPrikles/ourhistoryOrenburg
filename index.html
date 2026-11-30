@@ -2,14 +2,21 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <title>Альберт & Василиса</title>
+
+<!-- === ЗАПРЕТ КЭШИРОВАНИЯ HTML (решает баг с гостем) === -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 
 <link rel="manifest" href="/ourhistoryOrenburg/manifest.json">
 <meta name="theme-color" content="#3a1c4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Альберт и Василиса">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="/ourhistoryOrenburg/icons/icon-192x192.png">
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -22,9 +29,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-  /* ============================================
-     === CSS ПЕРЕМЕННЫЕ ДЛЯ ТЕМ ===
-     ============================================ */
   :root {
     --bg-primary: radial-gradient(circle at 20% 15%, #3a1c4a, #150a1f 65%),
                   radial-gradient(circle at 85% 85%, #1c2a4a, transparent 50%);
@@ -47,6 +51,8 @@
     --font-size-small: 13px;
     --font-size-large: 18px;
     --current-font-size: var(--font-size-base);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   [data-theme="light"] {
@@ -65,38 +71,40 @@
     --input-bg: rgba(255,255,255,0.7);
     --input-border: rgba(139, 90, 43, 0.3);
     --modal-bg: rgba(245, 230, 211, 0.95);
-    --gradient-btn: linear-gradient(135deg, #b03a6a, #7a2a8a);
-    --gradient-btn-alt: linear-gradient(135deg, #2a4a7a, #5a2a8a);
   }
 
   [data-font="small"] { --current-font-size: var(--font-size-small); }
   [data-font="medium"] { --current-font-size: var(--font-size-base); }
   [data-font="large"] { --current-font-size: var(--font-size-large); }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
     min-height: 100vh;
+    min-height: 100dvh;
     background: var(--bg-primary);
     font-family: 'Georgia', serif;
     color: var(--text-primary);
     overflow-x: hidden;
-    padding: 20px 16px 40px;
+    padding: calc(20px + var(--safe-top)) 16px calc(40px + var(--safe-bottom));
     position: relative;
     font-size: var(--current-font-size);
     transition: background 0.4s ease, color 0.4s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   .hidden { display: none !important; }
 
-  /* ============================================
-     === ЭКРАН ВХОДА ===
-     ============================================ */
+  /* === ЭКРАН ВХОДА === */
   .login-overlay {
     position: fixed; inset: 0; z-index: 10000;
     background: var(--modal-bg);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: var(--safe-top) var(--safe-bottom);
   }
   .login-box {
     background: var(--card-bg);
@@ -108,7 +116,7 @@
   .login-box input {
     width: 100%; padding: 14px; margin-bottom: 14px;
     background: var(--input-bg); border: 1px solid var(--input-border);
-    border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 15px;
+    border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 16px;
   }
   .login-box input:focus { outline: none; border-color: var(--accent-pink); }
   .login-btn {
@@ -126,15 +134,14 @@
   .login-btn.guest:hover { background: var(--card-bg); color: var(--text-primary); }
   .error-msg { color: #ff6b6b; font-size: 13px; margin-top: 10px; min-height: 18px; }
 
-  /* ============================================
-     === НАВИГАЦИЯ ===
-     ============================================ */
+  /* === НАВИГАЦИЯ === */
   .nav {
     display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
     margin-bottom: 20px;
     background: var(--nav-bg);
     border: 1px solid var(--nav-border);
     border-radius: 50px; padding: 6px; backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     position: relative; z-index: 2;
     align-items: center;
   }
@@ -142,13 +149,12 @@
     padding: 10px 18px; font-size: 13px; font-family: inherit;
     color: var(--text-primary); background: transparent; border: none;
     border-radius: 50px; cursor: pointer; transition: all 0.25s ease;
+    touch-action: manipulation;
   }
   .nav button:hover { background: var(--card-bg); }
   .nav button.active { background: var(--gradient-btn); box-shadow: 0 6px 18px rgba(176,58,106,0.4); color: #fff; }
 
-  /* ============================================
-     === КНОПКА АККАУНТА (вместо "Выйти") ===
-     ============================================ */
+  /* === КНОПКА АККАУНТА === */
   .account-wrapper {
     position: relative;
     margin-left: auto;
@@ -162,6 +168,7 @@
     color: var(--text-primary) !important;
     font-family: inherit; font-size: 13px;
     cursor: pointer; transition: all 0.25s ease;
+    touch-action: manipulation;
   }
   .account-btn:hover { background: rgba(255,255,255,0.12) !important; transform: translateY(-1px); }
   [data-theme="light"] .account-btn:hover { background: rgba(0,0,0,0.08) !important; }
@@ -177,9 +184,7 @@
   .account-arrow { font-size: 10px; opacity: 0.6; transition: transform 0.2s; }
   .account-wrapper.open .account-arrow { transform: rotate(180deg); }
 
-  /* ============================================
-     === DROPDOWN МЕНЮ АККАУНТА ===
-     ============================================ */
+  /* === DROPDOWN === */
   .account-dropdown {
     position: absolute;
     top: calc(100% + 10px);
@@ -191,6 +196,7 @@
     padding: 8px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.5);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     opacity: 0;
     transform: translateY(-10px) scale(0.95);
     pointer-events: none;
@@ -214,6 +220,7 @@
     cursor: pointer;
     transition: all 0.2s ease;
     text-align: left;
+    touch-action: manipulation;
   }
   .dropdown-item:hover { background: var(--card-bg); transform: translateX(3px); }
   .dropdown-item .icon { font-size: 18px; width: 22px; text-align: center; }
@@ -225,13 +232,12 @@
     margin: 6px 10px;
   }
 
-  /* ============================================
-     === МОДАЛЬНОЕ ОКНО НАСТРОЕК ===
-     ============================================ */
+  /* === МОДАЛКА НАСТРОЕК === */
   .settings-modal {
     position: fixed; inset: 0; z-index: 11000;
     background: rgba(0,0,0,0.7);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: flex; align-items: center; justify-content: center;
     padding: 20px;
     opacity: 0; pointer-events: none;
@@ -245,6 +251,7 @@
     max-width: 520px; width: 100%;
     max-height: 85vh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 30px 28px;
     box-shadow: 0 30px 80px rgba(0,0,0,0.6);
     transform: scale(0.9);
@@ -266,11 +273,10 @@
     color: var(--text-muted); font-size: 24px;
     cursor: pointer; padding: 4px 10px;
     border-radius: 8px; transition: 0.2s;
+    touch-action: manipulation;
   }
   .settings-close:hover { background: var(--card-bg); color: var(--text-primary); }
-  .settings-section {
-    margin-bottom: 25px;
-  }
+  .settings-section { margin-bottom: 25px; }
   .settings-section:last-child { margin-bottom: 0; }
   .settings-section-title {
     font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
@@ -290,7 +296,6 @@
   .setting-label { font-size: 14px; color: var(--text-primary); margin-bottom: 2px; }
   .setting-desc { font-size: 11px; color: var(--text-muted); }
 
-  /* Toggle switch */
   .toggle {
     position: relative;
     width: 46px; height: 26px;
@@ -300,6 +305,7 @@
     cursor: pointer;
     transition: 0.3s;
     flex-shrink: 0;
+    touch-action: manipulation;
   }
   .toggle::after {
     content: '';
@@ -313,7 +319,6 @@
   .toggle.on { background: var(--gradient-btn); border-color: transparent; }
   .toggle.on::after { left: 22px; background: #fff; }
 
-  /* Segmented control */
   .segmented {
     display: flex; gap: 4px;
     background: var(--input-bg);
@@ -330,6 +335,7 @@
     color: var(--text-muted);
     font-family: inherit; font-size: 12px;
     cursor: pointer; transition: 0.2s;
+    touch-action: manipulation;
   }
   .segmented button.active {
     background: var(--gradient-btn);
@@ -337,7 +343,6 @@
     box-shadow: 0 2px 8px rgba(176,58,106,0.4);
   }
 
-  /* Theme picker */
   .theme-picker {
     display: flex; gap: 10px;
     flex-shrink: 0;
@@ -350,18 +355,15 @@
     transition: 0.2s;
     position: relative;
     overflow: hidden;
+    touch-action: manipulation;
   }
   .theme-option:hover { transform: scale(1.05); }
   .theme-option.active {
     border-color: var(--accent-pink);
     box-shadow: 0 0 0 3px rgba(255,158,203,0.3);
   }
-  .theme-option.dark {
-    background: linear-gradient(135deg, #3a1c4a, #150a1f);
-  }
-  .theme-option.light {
-    background: linear-gradient(135deg, #ffe4f0, #f5e6d3);
-  }
+  .theme-option.dark { background: linear-gradient(135deg, #3a1c4a, #150a1f); }
+  .theme-option.light { background: linear-gradient(135deg, #ffe4f0, #f5e6d3); }
   .theme-option.active::after {
     content: '✓';
     position: absolute;
@@ -383,6 +385,7 @@
     cursor: pointer;
     transition: 0.2s;
     margin-top: 10px;
+    touch-action: manipulation;
   }
   .settings-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(176,58,106,0.4); }
   .settings-btn.secondary {
@@ -394,15 +397,14 @@
     background: linear-gradient(135deg, #c0392b, #7a1a1a);
   }
 
-  /* ============================================
-     === TOAST УВЕДОМЛЕНИЯ ===
-     ============================================ */
+  /* === TOAST === */
   .toast-container {
     position: fixed;
-    top: 20px; right: 20px;
+    top: calc(20px + var(--safe-top)); right: 20px;
     z-index: 12000;
     display: flex; flex-direction: column; gap: 10px;
     pointer-events: none;
+    max-width: calc(100vw - 40px);
   }
   .toast {
     background: var(--modal-bg);
@@ -412,6 +414,7 @@
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     color: var(--text-primary);
     font-size: 14px;
     display: flex; align-items: center; gap: 10px;
@@ -432,16 +435,49 @@
     to { transform: translateX(400px); opacity: 0; }
   }
 
-  /* ============================================
-     === ОСТАЛЬНЫЕ СТИЛИ САЙТА ===
-     ============================================ */
+  /* === UPDATE BANNER === */
+  .update-banner {
+    position: fixed;
+    bottom: calc(20px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(200px);
+    background: var(--gradient-btn);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 50px;
+    box-shadow: 0 10px 30px rgba(176,58,106,0.5);
+    z-index: 13000;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+  .update-banner.show {
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .update-banner button {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* === ОСТАЛЬНЫЕ СТИЛИ === */
   .page { display: none; animation: fadeIn 0.5s ease both; }
   .page.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
   .card {
     padding: 40px 30px 32px;
     background: var(--card-bg); border: 1px solid var(--card-border);
-    border-radius: 24px; backdrop-filter: blur(14px); text-align: center;
+    border-radius: 24px; backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    text-align: center;
     box-shadow: 0 24px 70px rgba(0,0,0,0.55); position: relative; z-index: 2;
   }
   [data-theme="light"] .card { box-shadow: 0 24px 70px rgba(139,90,43,0.2); }
@@ -468,7 +504,7 @@
   [data-theme="light"] .nicknames .tag { color: #b03a6a; }
   .nicknames .tag.to-me { background: rgba(143,211,255,0.12); border-color: rgba(143,211,255,0.3); color: #8fd3ff; }
   [data-theme="light"] .nicknames .tag.to-me { color: #2a4a7a; }
-  .heart { font-size: 40px; display: inline-block; margin: 12px 0; will-change: transform; }
+  .heart { font-size: 40px; display: inline-block; margin: 12px 0; }
   .animations-on .heart { animation: beat 1.4s ease-in-out infinite; }
   @keyframes beat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.2); } 40% { transform: scale(0.95); } 60% { transform: scale(1.12); } }
   .counter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 22px; }
@@ -479,21 +515,21 @@
   .message.fade { opacity: 0; transform: translateY(8px); }
   .guest-msg { color: var(--text-muted); font-size: 15px; margin: 20px 0; line-height: 1.6; }
   .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
-  button.main-btn { padding: 12px 24px; font-size: 14px; font-family: inherit; color: #fff; background: var(--gradient-btn); border: none; border-radius: 50px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.3s ease; box-shadow: 0 8px 24px rgba(176,58,106,0.4); }
+  button.main-btn { padding: 12px 24px; font-size: 14px; font-family: inherit; color: #fff; background: var(--gradient-btn); border: none; border-radius: 50px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.3s ease; box-shadow: 0 8px 24px rgba(176,58,106,0.4); touch-action: manipulation; }
   button.main-btn.alt { background: var(--gradient-btn-alt); box-shadow: 0 8px 24px rgba(60,90,176,0.4); }
   button.main-btn:hover { transform: translateY(-2px); }
   .signature { margin-top: 22px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.45; }
-  .quiz-input { width: 100%; padding: 14px; margin-top: 15px; margin-bottom: 10px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 15px; text-align: center; }
+  .quiz-input { width: 100%; padding: 14px; margin-top: 15px; margin-bottom: 10px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 16px; text-align: center; }
   .quiz-input:focus { outline: none; border-color: var(--accent-pink); }
   .result-item { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
   .result-name { font-weight: bold; color: var(--accent-pink); font-size: 16px; }
   .result-score { font-size: 14px; opacity: 0.8; }
   .result-date { font-size: 11px; opacity: 0.5; margin-top: 4px; display: block; }
   .plan-input-box { display: flex; gap: 10px; margin-bottom: 20px; }
-  .plan-input-box input { flex: 1; padding: 12px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; }
+  .plan-input-box input { flex: 1; padding: 12px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 16px; }
   .plan-input-box input:focus { outline: none; border-color: var(--accent-pink); }
   .plan-list { text-align: left; }
-  .plan-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+  .plan-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; touch-action: manipulation; }
   .plan-item:hover { background: rgba(255,255,255,0.08); }
   [data-theme="light"] .plan-item:hover { background: rgba(0,0,0,0.05); }
   .plan-item.done .plan-text { opacity: 0.5; text-decoration: line-through; }
@@ -503,10 +539,10 @@
   .plan-checkbox { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--accent-pink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .plan-text { font-size: 15px; word-break: break-word; }
   .plan-actions { display: flex; gap: 8px; margin-left: 10px; }
-  .plan-actions button { background: none; border: none; cursor: pointer; font-size: 16px; opacity: 0.6; transition: 0.2s; padding: 5px; color: var(--text-primary); }
+  .plan-actions button { background: none; border: none; cursor: pointer; font-size: 16px; opacity: 0.6; transition: 0.2s; padding: 5px; color: var(--text-primary); touch-action: manipulation; }
   .plan-actions button:hover { opacity: 1; transform: scale(1.2); }
   .moment-input-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-  .moment-input-box input { width: 100%; padding: 12px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; }
+  .moment-input-box input { width: 100%; padding: 12px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 16px; }
   .moment-input-box input:focus { outline: none; border-color: var(--accent-pink); }
   .moment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; }
   .moment-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; position: relative; }
@@ -514,27 +550,24 @@
   .moment-card-content { padding: 15px; }
   .moment-card h4 { font-size: 16px; color: var(--accent-pink); margin-bottom: 5px; padding-right: 50px; }
   .moment-card p { font-size: 13px; opacity: 0.8; line-height: 1.5; }
-  .moment-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 10px; backdrop-filter: blur(5px); }
-  .moment-actions button { background: none; border: none; cursor: pointer; font-size: 14px; transition: 0.2s; padding: 2px; }
+  .moment-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 10px; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .moment-actions button { background: none; border: none; cursor: pointer; font-size: 14px; transition: 0.2s; padding: 2px; touch-action: manipulation; }
   .moment-actions button:hover { transform: scale(1.2); }
   .book-container { display: flex; flex-direction: column; align-items: center; margin-top: 20px; width: 100%; }
   #book { width: 100%; height: 800px; position: relative; }
   .book-controls { margin-top: 20px; display: flex; gap: 15px; }
-  .book-controls button { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-primary); padding: 10px 20px; border-radius: 20px; cursor: pointer; font-family: inherit; transition: 0.2s; }
+  .book-controls button { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-primary); padding: 10px 20px; border-radius: 20px; cursor: pointer; font-family: inherit; transition: 0.2s; touch-action: manipulation; }
   .book-controls button:hover { background: rgba(255,158,203,0.3); }
 
-  /* Фоновые элементы (звёзды/сердечки) */
-  .float { position: fixed; bottom: -40px; pointer-events: none; z-index: 1; animation: rise linear forwards; will-change: transform, opacity; }
+  .float { position: fixed; bottom: -40px; pointer-events: none; z-index: 1; animation: rise linear forwards; }
   @keyframes rise { to { transform: translateY(-115vh) rotate(360deg); opacity: 0; } }
-  .star { position: fixed; background: #fff; border-radius: 50%; opacity: 0.6; pointer-events: none; animation: twinkle 3s ease-in-out infinite; z-index: 0; will-change: opacity, transform; }
+  .star { position: fixed; background: #fff; border-radius: 50%; opacity: 0.6; pointer-events: none; animation: twinkle 3s ease-in-out infinite; z-index: 0; }
   [data-theme="light"] .star { background: #b03a6a; opacity: 0.3; }
   @keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.2); } }
   .spark { position: fixed; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 9999; animation: burst 1.1s ease-out forwards; }
   @keyframes burst { from { transform: translate(0,0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
 
-  /* ============================================
-     === СТИЛИ РАЗДЕЛА РОМАНА ===
-     ============================================ */
+  /* === РОМАН === */
   .roman-section {
     background: linear-gradient(135deg, #f5e6d3 0%, #ede0c8 50%, #e8d5b7 100%);
     border-radius: 24px;
@@ -553,18 +586,14 @@
   }
   .roman-subtitle { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-style: italic; color: #8b6f47; letter-spacing: 2px; }
   .roman-divider { width: 200px; height: 2px; background: linear-gradient(90deg, transparent, #b8860b, transparent); margin: 20px auto; position: relative; }
-  .roman-divider::before {
-    content: '❦'; position: absolute; top: 50%; left: 50%;
-    transform: translate(-50%, -50%); background: #f5e6d3;
-    padding: 0 15px; color: #b8860b; font-size: 20px;
-  }
+  .roman-divider::before { content: '❦'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #f5e6d3; padding: 0 15px; color: #b8860b; font-size: 20px; }
   .book-3d-wrapper { perspective: 2500px; display: flex; justify-content: center; align-items: center; padding: 40px 20px; position: relative; z-index: 2; }
   .book-3d { position: relative; width: 900px; max-width: 95vw; height: 620px; transform-style: preserve-3d; transition: transform 0.3s ease; }
   .book-3d:hover { transform: rotateY(-2deg) rotateX(1deg); }
-  .book-page { position: absolute; width: 50%; height: 100%; top: 0; background: linear-gradient(135deg, #fdf6e3 0%, #f5e6c8 50%, #ede0b8 100%); box-shadow: inset 0 0 60px rgba(139, 90, 43, 0.15), inset -20px 0 40px rgba(0,0,0,0.08), 0 10px 30px rgba(0,0,0,0.3); padding: 50px 45px; overflow: hidden; font-family: 'Cormorant Garamond', serif; color: #3d2817; }
-  .book-page.left { left: 0; border-radius: 8px 0 0 8px; transform-origin: right center; background: linear-gradient(to right, #f5e6c8 0%, #fdf6e3 15%, #fdf6e3 100%); box-shadow: inset 30px 0 50px rgba(0,0,0,0.12), inset 0 0 60px rgba(139, 90, 43, 0.1), -5px 10px 30px rgba(0,0,0,0.3); }
-  .book-page.right { right: 0; border-radius: 0 8px 8px 0; transform-origin: left center; background: linear-gradient(to left, #f5e6c8 0%, #fdf6e3 15%, #fdf6e3 100%); box-shadow: inset -30px 0 50px rgba(0,0,0,0.12), inset 0 0 60px rgba(139, 90, 43, 0.1), 5px 10px 30px rgba(0,0,0,0.3); }
-  .book-page::before { content: ''; position: absolute; top: 20px; bottom: 20px; width: 1px; background: linear-gradient(to bottom, transparent, rgba(184, 134, 11, 0.3), transparent); }
+  .book-page { position: absolute; width: 50%; height: 100%; top: 0; background: linear-gradient(135deg, #fdf6e3 0%, #f5e6c8 50%, #ede0b8 100%); box-shadow: inset 0 0 60px rgba(139, 90, 43, 0.15), inset -20px 0 40px rgba(0,0,0,0.08), 0 10px 30px rgba(0,0,0,0.3); padding: 50px 45px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: 'Cormorant Garamond', serif; color: #3d2817; }
+  .book-page.left { left: 0; border-radius: 8px 0 0 8px; background: linear-gradient(to right, #f5e6c8 0%, #fdf6e3 15%, #fdf6e3 100%); box-shadow: inset 30px 0 50px rgba(0,0,0,0.12), inset 0 0 60px rgba(139, 90, 43, 0.1), -5px 10px 30px rgba(0,0,0,0.3); }
+  .book-page.right { right: 0; border-radius: 0 8px 8px 0; background: linear-gradient(to left, #f5e6c8 0%, #fdf6e3 15%, #fdf6e3 100%); box-shadow: inset -30px 0 50px rgba(0,0,0,0.12), inset 0 0 60px rgba(139, 90, 43, 0.1), 5px 10px 30px rgba(0,0,0,0.3); }
+  .book-page::before { content: ''; position: absolute; top: 20px; bottom: 20px; width: 1px; background: linear-gradient(to bottom, transparent, rgba(184, 134, 11, 0.3), transparent); pointer-events: none; }
   .book-page.left::before { right: 20px; }
   .book-page.right::before { left: 20px; }
   .corner-ornament { position: absolute; width: 60px; height: 60px; opacity: 0.4; pointer-events: none; }
@@ -597,14 +626,13 @@
   .book-spine { position: absolute; left: 50%; top: 0; width: 30px; height: 100%; transform: translateX(-50%); background: linear-gradient(to right, rgba(60, 35, 15, 0.9), rgba(80, 50, 25, 0.95) 50%, rgba(60, 35, 15, 0.9)); box-shadow: 0 0 20px rgba(0,0,0,0.5); z-index: 5; }
   .book-spine::before { content: ''; position: absolute; top: 10%; bottom: 10%; left: 50%; width: 1px; background: linear-gradient(to bottom, transparent, rgba(184, 134, 11, 0.5), transparent); }
   .book-nav { display: flex; justify-content: center; align-items: center; gap: 30px; margin-top: 30px; position: relative; z-index: 2; }
-  .book-nav-btn { background: linear-gradient(135deg, #8b5a2b, #6b4423); color: #fdf6e3; border: 2px solid #b8860b; padding: 12px 28px; border-radius: 30px; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 2px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(139, 90, 43, 0.4); }
+  .book-nav-btn { background: linear-gradient(135deg, #8b5a2b, #6b4423); color: #fdf6e3; border: 2px solid #b8860b; padding: 12px 28px; border-radius: 30px; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 2px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(139, 90, 43, 0.4); touch-action: manipulation; }
   .book-nav-btn:hover:not(:disabled) { background: linear-gradient(135deg, #a0682f, #8b5a2b); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139, 90, 43, 0.6); }
   .book-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .book-progress { font-family: 'Cinzel', serif; font-size: 13px; color: #6b4423; letter-spacing: 2px; min-width: 120px; text-align: center; }
-  .petal { position: absolute; width: 12px; height: 12px; background: radial-gradient(circle at 30% 30%, #ffb3d9, #ff6b9d); border-radius: 150% 0 150% 0; opacity: 0.7; pointer-events: none; animation: petalFall linear forwards; filter: blur(0.3px); }
+  .petal { position: absolute; width: 12px; height: 12px; background: radial-gradient(circle at 30% 30%, #ffb3d9, #ff6b9d); border-radius: 150% 0 150% 0; opacity: 0.7; pointer-events: none; animation: petalFall linear forwards; }
   @keyframes petalFall { 0% { transform: translateY(-100px) rotate(0deg) translateX(0); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.6; } 100% { transform: translateY(700px) rotate(720deg) translateX(100px); opacity: 0; } }
 
-  /* Компактный режим */
   .compact .card { padding: 25px 18px 20px; }
   .compact .title { margin-bottom: 4px; }
   .compact .names { font-size: 28px; margin-bottom: 4px; }
@@ -617,26 +645,75 @@
   .compact .hometown, .compact .cities { margin-bottom: 4px; }
   .compact .nicknames { margin-bottom: 4px; }
 
-  @media (max-width: 520px) {
-    .names { font-size: 26px; } .counter .num { font-size: 19px; } .message { font-size: 15px; min-height: 120px; }
-    .card { padding: 30px 18px 26px; } .nav button { padding: 8px 12px; font-size: 12px; } .login-box { padding: 30px 20px; }
-    #book { height: 500px; } .moment-grid { grid-template-columns: 1fr; }
+  /* === МОБИЛЬНАЯ ОПТИМИЗАЦИЯ === */
+  @media (max-width: 768px) {
+    .nav { gap: 4px; padding: 5px; }
+    .nav button { padding: 8px 12px; font-size: 12px; }
     .account-name { display: none; }
     .account-btn { padding: 6px !important; }
-    .roman-title { font-size: 28px; }
+    .account-dropdown { right: -10px; min-width: 220px; }
+    .toast-container { left: 10px; right: 10px; top: calc(10px + var(--safe-top)); }
+    .toast { min-width: unset; width: 100%; max-width: none; }
+    .settings-content { padding: 20px 16px; max-height: 90vh; }
+    .setting-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .toggle, .segmented, .theme-picker { align-self: flex-end; }
+    .roman-title { font-size: 32px; }
+    .book-3d { height: 500px; }
+    .book-page { padding: 35px 30px; }
+    .book-text { font-size: 15px; }
+    .book-chapter-title { font-size: 22px; }
+    .cover-title { font-size: 28px; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: calc(12px + var(--safe-top)) 10px calc(20px + var(--safe-bottom)); }
+    .names { font-size: 26px; }
+    .counter .num { font-size: 19px; }
+    .message { font-size: 15px; min-height: 120px; }
+    .card { padding: 25px 15px 20px; }
+    .login-box { padding: 30px 20px; }
+    #book { height: 500px; }
+    .moment-grid { grid-template-columns: 1fr; }
+    .roman-title { font-size: 26px; }
+    .roman-section { padding: 25px 12px 40px; }
     .book-3d { height: 420px; }
-    .book-page { padding: 25px 20px; }
+    .book-page { padding: 25px 18px; }
     .book-text { font-size: 13px; line-height: 1.5; }
     .book-text p:first-child::first-letter { font-size: 42px; }
     .book-chapter-title { font-size: 18px; margin-bottom: 15px; }
     .cover-title { font-size: 22px; }
     .cover-subtitle { font-size: 13px; }
-    .book-nav-btn { padding: 10px 18px; font-size: 11px; }
-    .settings-content { padding: 20px 16px; }
-    .setting-row { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .toggle, .segmented, .theme-picker { align-self: flex-end; }
-    .toast-container { left: 10px; right: 10px; top: 10px; }
-    .toast { min-width: unset; width: 100%; }
+    .book-nav { gap: 15px; }
+    .book-nav-btn { padding: 10px 16px; font-size: 11px; }
+    .book-3d-wrapper { padding: 20px 5px; }
+    .settings-header h2 { font-size: 18px; }
+    .update-banner { padding: 10px 16px; font-size: 13px; bottom: calc(15px + var(--safe-bottom)); }
+  }
+
+  @media (max-width: 360px) {
+    .nav button:not(.account-btn) { padding: 6px 10px; font-size: 11px; }
+    .book-3d { height: 380px; }
+    .book-page { padding: 20px 14px; }
+    .book-chapter-title { font-size: 16px; }
+    .cover-title { font-size: 20px; }
+  }
+
+  /* Отключаем анимации для пользователей с prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .book-cover { transition: none; }
+  }
+
+  /* Оптимизация для тёмных экранов OLED */
+  @media (prefers-color-scheme: dark) {
+    html { color-scheme: dark; }
+  }
+  @media (prefers-color-scheme: light) {
+    html { color-scheme: light; }
   }
 </style>
 </head>
@@ -645,8 +722,8 @@
 <div class="login-overlay" id="login-screen">
   <div class="login-box">
     <h2>Вход на сайт</h2>
-    <input type="email" id="email" placeholder="Email">
-    <input type="password" id="password" placeholder="Пароль">
+    <input type="email" id="email" placeholder="Email" autocomplete="email">
+    <input type="password" id="password" placeholder="Пароль" autocomplete="current-password">
     <button class="login-btn" onclick="login()">Войти</button>
     <button class="login-btn guest" onclick="loginAsGuest()">Войти как гость</button>
     <div class="error-msg" id="error-msg"></div>
@@ -664,30 +741,25 @@
     <button data-page="plans">Планы</button>
     <button data-page="moments">Моменты</button>
 
-    <!-- === КНОПКА АККАУНТА === -->
     <div class="account-wrapper" id="account-wrapper">
-      <button class="account-btn" onclick="toggleAccountMenu(event)">
+      <button class="account-btn" onclick="toggleAccountMenu(event)" aria-label="Меню аккаунта">
         <div class="account-avatar" id="account-avatar">?</div>
         <span class="account-name" id="account-name">Гость</span>
         <span class="account-arrow">▼</span>
       </button>
       <div class="account-dropdown" id="account-dropdown">
         <button class="dropdown-item" onclick="openSettings()">
-          <span class="icon">⚙️</span>
-          <span>Настройки</span>
+          <span class="icon">⚙️</span><span>Настройки</span>
         </button>
         <button class="dropdown-item" onclick="openContact()">
-          <span class="icon">💬</span>
-          <span>Связь</span>
+          <span class="icon">💬</span><span>Связь</span>
         </button>
         <button class="dropdown-item" onclick="shareSite()">
-          <span class="icon">🔗</span>
-          <span>Поделиться</span>
+          <span class="icon">🔗</span><span>Поделиться</span>
         </button>
         <div class="dropdown-divider"></div>
         <button class="dropdown-item danger" onclick="logout()">
-          <span class="icon">🚪</span>
-          <span>Выход из аккаунта</span>
+          <span class="icon">🚪</span><span>Выход из аккаунта</span>
         </button>
       </div>
     </div>
@@ -788,18 +860,14 @@
         <div class="book-3d" id="roman-book">
           <div class="book-spine"></div>
           <div class="book-page left" id="roman-page-left">
-            <div class="corner-ornament tl"></div>
-            <div class="corner-ornament tr"></div>
-            <div class="corner-ornament bl"></div>
-            <div class="corner-ornament br"></div>
+            <div class="corner-ornament tl"></div><div class="corner-ornament tr"></div>
+            <div class="corner-ornament bl"></div><div class="corner-ornament br"></div>
             <div id="roman-left-content"></div>
             <div class="book-page-number" id="roman-left-page"></div>
           </div>
           <div class="book-page right" id="roman-page-right">
-            <div class="corner-ornament tl"></div>
-            <div class="corner-ornament tr"></div>
-            <div class="corner-ornament bl"></div>
-            <div class="corner-ornament br"></div>
+            <div class="corner-ornament tl"></div><div class="corner-ornament tr"></div>
+            <div class="corner-ornament bl"></div><div class="corner-ornament br"></div>
             <div id="roman-right-content"></div>
             <div class="book-page-number" id="roman-right-page"></div>
           </div>
@@ -866,17 +934,16 @@
   </section>
 </div>
 
-<!-- === МОДАЛЬНОЕ ОКНО НАСТРОЕК === -->
+<!-- === МОДАЛКА НАСТРОЕК === -->
 <div class="settings-modal" id="settings-modal" onclick="if(event.target===this) closeSettings()">
   <div class="settings-content">
     <div class="settings-header">
       <h2>⚙️ Настройки</h2>
-      <button class="settings-close" onclick="closeSettings()">✕</button>
+      <button class="settings-close" onclick="closeSettings()" aria-label="Закрыть">✕</button>
     </div>
 
     <div class="settings-section">
       <div class="settings-section-title">Оформление</div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Тема оформления</div>
@@ -887,7 +954,6 @@
           <div class="theme-option light" data-theme-value="light" onclick="setTheme('light')" title="Светлая"></div>
         </div>
       </div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Размер шрифта</div>
@@ -899,7 +965,6 @@
           <button data-font-value="large" onclick="setFont('large')">A</button>
         </div>
       </div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Shimmer на именах</div>
@@ -907,7 +972,6 @@
         </div>
         <div class="toggle on" id="toggle-shimmer" onclick="toggleSetting('shimmer')"></div>
       </div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Фоновые анимации</div>
@@ -915,7 +979,6 @@
         </div>
         <div class="toggle on" id="toggle-animations" onclick="toggleSetting('animations')"></div>
       </div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Компактный режим</div>
@@ -927,7 +990,6 @@
 
     <div class="settings-section">
       <div class="settings-section-title">Поведение</div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Таймер на главной</div>
@@ -935,7 +997,6 @@
         </div>
         <div class="toggle on" id="toggle-timer" onclick="toggleSetting('timer')"></div>
       </div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Авто-смена признаний</div>
@@ -943,7 +1004,6 @@
         </div>
         <div class="toggle on" id="toggle-autoMessages" onclick="toggleSetting('autoMessages')"></div>
       </div>
-
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-label">Лепестки в романе</div>
@@ -955,15 +1015,20 @@
 
     <div class="settings-section">
       <div class="settings-section-title">Данные</div>
-
       <button class="settings-btn secondary" onclick="resetSettings()">🔄 Сбросить настройки</button>
       <button class="settings-btn danger" onclick="clearAllData()">🗑️ Очистить все данные</button>
     </div>
   </div>
 </div>
 
-<!-- === TOAST КОНТЕЙНЕР === -->
+<!-- === TOAST === -->
 <div class="toast-container" id="toast-container"></div>
+
+<!-- === UPDATE BANNER === -->
+<div class="update-banner" id="update-banner">
+  <span>✨ Доступно обновление</span>
+  <button onclick="applyUpdate()">Обновить</button>
+</div>
 
 <script type="module">
   const firebaseConfig = {
@@ -1010,18 +1075,10 @@
   let pageFlipInstance = null;
   let decorationsStarted = false;
 
-  // ============================================
-  // === СИСТЕМА НАСТРОЕК ===
-  // ============================================
+  // === НАСТРОЙКИ ===
   const DEFAULT_SETTINGS = {
-    theme: 'dark',
-    font: 'medium',
-    shimmer: true,
-    animations: true,
-    compact: false,
-    timer: true,
-    autoMessages: true,
-    petals: true
+    theme: 'dark', font: 'medium', shimmer: true, animations: true,
+    compact: false, timer: true, autoMessages: true, petals: true
   };
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -1035,28 +1092,24 @@
   }
 
   function saveSettings() {
-    try {
-      localStorage.setItem('av_settings', JSON.stringify(settings));
-    } catch (e) { console.warn('Ошибка сохранения настроек', e); }
+    try { localStorage.setItem('av_settings', JSON.stringify(settings)); }
+    catch (e) { console.warn('Ошибка сохранения', e); }
   }
 
   function applySettings() {
     const html = document.documentElement;
     const body = document.body;
 
-    // Тема
     html.setAttribute('data-theme', settings.theme);
     document.querySelectorAll('.theme-option').forEach(el => {
       el.classList.toggle('active', el.dataset.themeValue === settings.theme);
     });
 
-    // Шрифт
     html.setAttribute('data-font', settings.font);
     document.querySelectorAll('#font-segmented button').forEach(el => {
       el.classList.toggle('active', el.dataset.fontValue === settings.font);
     });
 
-    // Тумблеры
     body.classList.toggle('shimmer-enabled', settings.shimmer);
     body.classList.toggle('animations-on', settings.animations);
     body.classList.toggle('compact', settings.compact);
@@ -1068,23 +1121,18 @@
     document.getElementById('toggle-autoMessages').classList.toggle('on', settings.autoMessages);
     document.getElementById('toggle-petals').classList.toggle('on', settings.petals);
 
-    // Таймер
     const counterBlock = document.getElementById('counter-block');
     if (counterBlock) counterBlock.classList.toggle('hidden', !settings.timer);
 
-    // Управление авто-признаниями
     if (settings.autoMessages) startAutoMessages();
     else stopAutoMessages();
 
-    // Управление анимациями фона
     if (settings.animations) startDecorations();
     else stopDecorations();
 
-    // Управление лепестками
     if (settings.petals) startPetals();
     else stopPetals();
 
-    // Обновляем meta theme-color
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute('content', settings.theme === 'light' ? '#f5e6d3' : '#3a1c4a');
   }
@@ -1122,9 +1170,7 @@
     setTimeout(() => location.reload(), 1500);
   };
 
-  // ============================================
-  // === TOAST УВЕДОМЛЕНИЯ ===
-  // ============================================
+  // === TOAST ===
   function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -1139,21 +1185,16 @@
   }
   window.showToast = showToast;
 
-  // ============================================
-  // === DROPDOWN МЕНЮ АККАУНТА ===
-  // ============================================
+  // === DROPDOWN ===
   window.toggleAccountMenu = function(e) {
     e.stopPropagation();
-    const wrapper = document.getElementById('account-wrapper');
-    wrapper.classList.toggle('open');
+    document.getElementById('account-wrapper').classList.toggle('open');
   };
 
   document.addEventListener('click', (e) => {
     const wrapper = document.getElementById('account-wrapper');
-    if (wrapper && !wrapper.contains(e.target)) {
-      wrapper.classList.remove('open');
-    }
-  });
+    if (wrapper && !wrapper.contains(e.target)) wrapper.classList.remove('open');
+  }, { passive: true });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -1172,9 +1213,7 @@
     name.textContent = names[role] || 'Гость';
   }
 
-  // ============================================
   // === ДЕЙСТВИЯ МЕНЮ ===
-  // ============================================
   window.openSettings = function() {
     document.getElementById('account-wrapper').classList.remove('open');
     document.getElementById('settings-modal').classList.add('open');
@@ -1196,10 +1235,9 @@
       await navigator.clipboard.writeText(url);
       showToast('🔗 Ссылка скопирована!', 'success');
     } catch (e) {
-      // Fallback для старых браузеров
       const ta = document.createElement('textarea');
       ta.value = url;
-      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
       document.body.appendChild(ta);
       ta.select();
       try { document.execCommand('copy'); showToast('🔗 Ссылка скопирована!', 'success'); }
@@ -1208,15 +1246,16 @@
     }
   };
 
-  // ============================================
-  // === УПРАВЛЕНИЕ ФОНОВЫМИ АНИМАЦИЯМИ ===
-  // ============================================
+  // === ФОНОВЫЕ АНИМАЦИИ ===
   let floatsInterval = null;
   let starsContainer = null;
 
   function startDecorations() {
     if (decorationsStarted) return;
     decorationsStarted = true;
+
+    // Проверяем prefers-reduced-motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     starsContainer = document.createElement('div');
     starsContainer.id = 'stars-container';
@@ -1258,9 +1297,7 @@
     if (starsContainer) { starsContainer.remove(); starsContainer = null; }
   }
 
-  // ============================================
   // === АВТО-СМЕНА ПРИЗНАНИЙ ===
-  // ============================================
   let autoMsgInterval = null;
   function startAutoMessages() {
     if (autoMsgInterval) return;
@@ -1270,9 +1307,7 @@
     if (autoMsgInterval) { clearInterval(autoMsgInterval); autoMsgInterval = null; }
   }
 
-  // ============================================
-  // === ЛЕПЕСТКИ В РОМАНЕ ===
-  // ============================================
+  // === ЛЕПЕСТКИ ===
   let petalsInterval = null;
   function startPetals() {
     if (petalsInterval) return;
@@ -1295,9 +1330,7 @@
     document.querySelectorAll('.petal').forEach(el => el.remove());
   }
 
-  // ============================================
-  // === ВХОД И ВЫХОД ===
-  // ============================================
+  // === ВХОД/ВЫХОД ===
   window.login = async function() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
@@ -1318,6 +1351,7 @@
     setRoleUI('guest');
     updateCounter();
     if (settings.animations) startDecorations();
+    showToast('👋 Добро пожаловать, гость!', 'info');
   };
 
   window.logout = async function() {
@@ -1623,9 +1657,7 @@
     const item = currentQuizData[quizIndex]; qEl.textContent = item.q; optsEl.innerHTML = '';
     item.options.forEach((opt, i) => {
       const b = document.createElement('button'); b.textContent = opt;
-      b.style.cssText = "padding: 13px 18px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; cursor: pointer; text-align: left; transition: 0.2s;";
-      b.onmouseover = () => b.style.background = 'rgba(255,255,255,0.12)';
-      b.onmouseout = () => b.style.background = 'var(--card-bg)';
+      b.style.cssText = "padding: 13px 18px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; cursor: pointer; text-align: left; transition: 0.2s; touch-action: manipulation;";
       b.onclick = () => {
         if (b.disabled) return; [...optsEl.children].forEach(c => c.disabled = true);
         if (i === item.correct) { b.style.background = 'rgba(80, 200, 120, 0.25)'; quizScore++; }
@@ -1709,58 +1741,20 @@
     }
   };
 
-  // ============================================
-  // === РАЗДЕЛ РОМАНА ===
-  // ============================================
+  // === РОМАН ===
   const romanContent = [
-    {
-      left: { type: 'dedication', title: 'Посвящение', text: 'Приветствуем вас!<br><br>Если вы читаете эти строки, значит, ваш близкий человек решился на неожиданный шаг, посвятив вам собственную книгу.<br><br>Этот труд посвящён вам, Альберт.<br><br>Василиса вложила в эту книгу своё сердце, время и душу, тщательно отбирая каждое слово, чтобы передать всю глубину своих чувств к вам.<br><br>Эта книга — это больше, чем просто набор слов. В ней вы найдёте эпизоды смеха, радости, испытаний и побед, сплетённые воедино, как вечное напоминание о любви, которая не знает границ.<br><br><i>С любовью,<br>Comabooks Publishing House</i>' },
-      right: { type: 'chapter', number: 'Пролог', title: 'Дерево, которое помнит всё', text: '<p>Между двумя домами в маленьком Соль-Илецке есть узкий проход, куда редко заходят люди. Там, в тени заборов, растёт небольшая вишня — не самая высокая, не самая красивая, но единственная в своём роде. Она видела всё.</p><p>Она видела, как две жизни, шедшие параллельно долгие годы, вдруг пересеклись под её ветвями. Как два подростка, даже не подозревавшие о существовании друг друга, научились дышать в унисон.</p><p>Она видела слёзы. Видела смех до коликов. Видела, как они уходили вместе под её шелестящей кроной и возвращались поодиночке, с улыбками, которые невозможно было спрятать от мира.</p><p>И когда её ветви зацвели в очередной раз, она уже знала: эти двое — её дети. Две вишенки на одном черенке.</p>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава первая', title: 'Невидимые нити', text: '<p>Бог — великий архитектор. Он не торопится. Он строит мосты задолго до того, как путники узнают имена друг друга.</p><p>Альберт и Василиса жили в домах, стоящих почти напротив. Они ходили в одну школу — школу №5, где коридоры помнят тысячи шагов. Они проходили мимо друг друга сотни, может быть, тысячи раз.</p><p>Ничего. Ни искры. Ни намёка. Потому что время ещё не пришло.</p><p>Но где-то в ткани мироздания уже были протянуты нити — тонкие, серебряные, невидимые глазу. Они ждали.</p>' },
-      right: { type: 'text', text: '<p>Первой нитью стала семья. Двоюродный брат Альберта женился на старшей сестре Василисы. Так их фамилии оказались в одной строке семейного альбома.</p><p>Василисе было четырнадцать. Она была юной, наивной, глупой — по её собственным словам. Она прогуливала школу с подругой, смеялась громко, носилась по улицам, как ветер.</p><p>Альберт был старше. Он выглядел добрым и, по её словам, мило стеснительным.</p><p>И вот однажды — 18 апреля 2023 года — Василиса с подругой прогуливала школу. Скука. Телефон. И вдруг — мысль: а почему бы не написать ему?</p><p>Она написала. Он ответил.</p><p>И где-то в этот момент первая серебряная нить натянулась и зазвенела, как струна.</p>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава вторая', title: 'Вишнёвое дерево', text: '<p>У них не было классического первого свидания. Не было красивого приглашения, не было ресторана, не было букета. У Василисы были строгие родители, которые почти не выпускали её на улицу. У Альберта было терпение.</p><p>Они ловили минуты. Перед школой. После школы. В те редкие часы, когда родители уезжали на рыбалку или засыпали раньше обычного.</p><p>Их тайным местом стал проход между домами. Узкая тропинка, по которой почти никто не ходил. И там, в самом центре этого маленького мира, росло вишнёвое дерево.</p><p>Оно стало свидетелем всего.</p>' },
-      right: { type: 'text', text: '<p>Первых неловких улыбок. Первых касаний руками, когда они оба делали вид, что это случайно. Первых признаний, сказанных шёпотом. Первых поцелуев — робких, как первый снег.</p><p>Они всерьёз думали, что им нельзя быть вместе, потому что они родственники. Никакой кровной связи между ними не было. Но они были молоды, и это заблуждение стало одной из первых смешных страниц их истории.</p><p>Василиса не старалась произвести хорошее впечатление. Наоборот — она втягивала его в авантюры, была вредной, упрямой, наглой. Никаких масок. Она была собой — и он принимал её такой.</p><p>А он… он смотрел на неё с той самой теплотой и защитой, с какой старший брат оберегает младшую сестру.</p><p>Дерево росло. Они росли. И что-то между ними тоже росло — медленно, как корни, но неудержимо.</p>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава третья', title: 'Ночь, когда исчез весь мир', date: '12 июля 2023', text: '<p>Они планировали пойти гулять втроём. Они дошли до дома подруги. Но подруга не вышла.</p><p>И они остались одни.</p><p>Лавочек поблизости не нашлось. И они устроились на автобусной остановке. Было уже поздно. Потом — очень поздно. Потом — около четырёх утра.</p><p>На улицах не было ни души. Казалось, все люди на Земле исчезли, и остались только они двое. Дул тёплый ночной ветерок. Воздух был невероятно чистым.</p><p>Они говорили часами. О школе. О жизни. О будущем. О всём.</p>' },
-      right: { type: 'text', text: '<p>Они жутко хотели спать. Но при этом было так хорошо вдвоём, что не хотелось расходиться.</p><p>И тогда Василиса положила голову ему на колени. А он бережно и нежно перебирал её волосы.</p><div class="book-quote">Меня окутало такое спокойствие, будто мы оказались в раю.</div><p>Именно тогда она поняла, что влюблена.</p><p>Не в тот момент, когда он впервые взял её за руку. Не в тот момент, когда они впервые поцеловались под вишней. А именно тогда — когда её голова лежала на его коленях, а его пальцы перебирали её волосы.</p><p>Она заснула. Или почти заснула. Он не шевелился, чтобы не разбудить. Он просто сидел и смотрел на неё, и понимал, что эта девочка теперь навсегда.</p>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава четвёртая', title: 'Розыгрыш, который стал правдой', text: '<p>Наутро после той ночи они решили разыграть подругу. Василиса сделала скриншот, где Альберт признаётся ей в чувствах и предлагает встречаться. Они отправили его подруге. Посмеялись.</p><p>А потом Альберт написал:</p><div class="book-quote">«Я не шутил. Я правда в тебя влюблён».</div><p>И всё. Никаких красивых слов. Никаких долгих признаний. Просто — правда, сказанная между строк шутки.</p><p>Они начали встречаться. 14 июля 2023 года.</p>' },
-      right: { type: 'text', text: '<p>Первый подарок, который она сделала ему, — открытка. Без повода. С рисунками и строчками из песни Артура Пирожкова.</p><p>Первый подарок, который он сделал ей, — красные розы с милой запиской о любви.</p><p>Они были детьми. Им было четырнадцать и немного больше. Они ещё не знали, что такое настоящая жизнь. Но они уже знали, что такое настоящая любовь.</p><div class="book-date">07.08.2023</div><div class="book-quote">«И сквозь долгие года и проблемы на нулю, я всё буду напевать, как тебя люблю».</div>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава пятая', title: 'Булочка с маком и диванчик', text: '<p>Они росли вместе.</p><p>Василисе было четырнадцать, когда всё началось. Сейчас ей семнадцать. За эти три года она выросла — и её мышление, и взгляды на мир, и поведение изменились полностью.</p><p>Он стал её главным ориентиром. Он многому её научил — мягко объясняя, как устроен этот мир. Он оберегал её от вечных загонов. Он делал её жизнь комфортной.</p><p>А она… она называла его самыми странными словами: от «самого вкусного пирога» и «кабана» до «дивана».</p>' },
-      right: { type: 'text', text: '<p>Они ссорились. Она обижалась на пустяк, и ему приходилось долго разбираться, что именно пошло не так. Они мирились. Если рядом — просто молча обнимались. Если далеко — извинялись и делали сюрпризы.</p><p>Они смеялись. Он уснул у неё дома. Она проснулась посреди ночи и в полусне выдала ему эпичное: <i>«Иди нафиг отсюда!»</i> — после чего мгновенно провалилась обратно в сон.</p><p>Он решил устроить показательные сборы, надеясь, что она проснётся и раскается.</p><p>Но она так и не проснулась.</p><p>В итоге ему ничего не оставалось, кроме как уйти с глубокой обидой в неизвестном направлении.</p><p>Юмор был большим языком их любви.</p>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава шестая', title: '1700 километров', text: '<p>Летом 2025 года его забрали в армию. В сентябре он подписал контракт.</p><p>Мирный. Оренбург. 1700 километров.</p><p>За весь год ему удалось приехать всего два раза. Они не могли быть рядом, когда этого хочется. Не могли просто обнять друг друга.</p><p>Они жили от отпуска до отпуска. Но их чувства не угасли.</p><div class="book-quote">«Любить человека на расстоянии — значит любить не глазами, а сердцем».</div>' },
-      right: { type: 'text', text: '<p>Она думала о нём всегда и везде. Утром он был первой мыслью, когда она просыпалась. Вечером — последней, когда засыпала.</p><p>Она ловила себя на том, что планировала день так, как будто он рядом. Думать о нём стало частью её жизни.</p><p>А он… он сохранял спокойствие. Что бы ни случилось. В любой плохой ситуации он сохранял ясность ума и способность найти решение. Он не тратил время на жалобы — он просто находил способ.</p><p>Она восхищалась этим больше всего.</p>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава седьмая', title: 'Калитка', date: '17 июля 2024', text: '<p>Он должен был приехать в отпуск. Но вернулся на несколько дней раньше.</p><p>Она ничего не подозревала. Спокойно мыла посуду. И тут написал его брат — чтобы она вышла забрать что-то у него.</p><p>Вид у неё был домашний. Поэтому она отправила племянницу. Та несколько раз бегала туда-обратно со словами, что там никого нет.</p><p>Мама заговорщически улыбнулась: <i>«Да иди уже сама выходи».</i></p><p>Она открыла калитку. Сделала шаг.</p>' },
-      right: { type: 'text', text: '<p>И в ту же секунду её схватили в объятия самые родные руки.</p><p>От неожиданности она сначала вообще ничего не поняла. Начала его бить. Говорить, что он дурак и нельзя так пугать.</p><p>А когда начала осознавать всю ситуацию — их объятия стали самыми крепкими и долгожданными.</p><p>Его приезд для неё стал самым лучшим подарком.</p><div class="book-quote">«В мире бесконечное количество мест, но самое любимое — рядом с тобой».</div><div class="book-date">17.07.2024</div>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава восьмая', title: 'Вишнёвое письмо', text: '<p>Если бы ей пришлось переложить свою любовь на бумагу, она бы не искала громких слов. Она бы просто написала, что он стал её домом.</p><div class="book-quote">«Мы встретились, когда я была совсем хрупкой и юной. За эти три года ты раскрасил мою жизнь самыми тёплыми красками.<br><br>Моё чувство к тебе — это не вспышка, которая гаснет. Это ровный, согревающий свет, который горит внутри меня каждую секунду.<br><br>Спасибо за то, что ты есть. За эти три года. За твою бесконечную нежность.<br><br>Я очень люблю тебя, заяц. И эта любовь взрослеет вместе со мной».</div>' },
-      right: { type: 'chapter', number: 'Глава девятая', title: 'Секрет, который она хранила', text: '<p>Её маленький секрет был в том, что она любила его гораздо сильнее, чем умела показывать.</p><p>Ему иногда казалось, что она не ценит его поступки. Но на самом деле каждое его нежное слово грело ей душу неделями.</p><p>А когда он делал что-то нелепое и смущался, она смеялась вовсе не над ним. Она смеялась от счастья.</p><div class="book-quote">«Теперь ты знаешь, что мой смех = нежность».</div><div class="book-date">21.12.2025</div>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава десятая', title: 'Страна Вишневия', text: '<p>Если бы у них была своя страна, она называлась бы Вишневия.</p><p>Там всегда пахло бы летом, тёплым ветром и спелыми ягодами. Это было бы место, где время замирает, а под ветвями деревьев можно спрятаться от любых проблем.</p><p>Цвета страны — бордовый, зелёный, голубой. Земля, покрытая мягким мхом. Тёплая утренняя роса с ароматом спелой вишни. Вечный вечер, чтобы смотреть на звёзды.</p><p>Главные жители — большие преданные собаки, смешные сонные панды и котята.</p>' },
-      right: { type: 'text', text: '<p>Их дом мечты стоял бы на берегу тихого озера. Панорамные окна. Домашний кинотеатр. Терраса на крыше, где они бы кутались в один плед и смотрели на звёздное небо.</p><p><b>Правила дома:</b></p><p>1. Готовить ужин, убираться, мечтать и строить планы — вместе.</p><p>2. Помогать без просьб, поддерживать без упреков.</p><p>3. Помнить, что мы семья, а не враги.</p><p>4. Самое важное — не потерять романтику.</p>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Глава одиннадцатая', title: 'Золотое правило', text: '<p>Они давно исключили мысль о том, что может произойти что-то, способное разрушить их отношения.</p><p>Поэтому каждая их ссора — это не угроза отношениям, а просто временное разногласие, которое они обязательно решат. Они даже не рассматривают вариант расставания.</p><div class="book-quote">«С тобой даже молчать интереснее, чем разговаривать с другими».</div><div class="book-date">21.06.2024</div>' },
-      right: { type: 'chapter', number: 'Глава двенадцатая', title: 'Письмо в космос', text: '<p>Если бы они могли отправить совместное послание в космос, они бы объяснили вселенной концепт любви так:</p><div class="book-quote">«Любовь — это когда посреди холодной пустоты космоса расцветает вишнёвый сад.<br><br>Отношения — это хрупкий, но при этом сильный союз двух людей, которые берегут этот сад вопреки любым расстояниям и испытаниям.<br><br>Это знание того, что, как бы далеко мы ни были друг от друга сейчас, мы обязательно встретимся под нашей вишней».</div>' }
-    },
-    {
-      left: { type: 'chapter', number: 'Эпилог', title: 'Всё, что она хотела сказать', text: '<p>Время, которое она прожила с ним, — это самый лучший период в её жизни.</p><p>Её любовь к нему безгранична. Ей не хватит всех слов мира, чтобы описать, как сильно она его любит.</p><p>Она любит в нём всё: каждый сантиметр его тела, его голос, смех и его прекрасную душу.</p><p>Что бы ни случилось, она всегда будет на его стороне. Она хочет быть его домом.</p>' },
-      right: { type: 'text', text: '<p>Она верила и будет верить в него до конца своих дней.</p><p>Его любовь — это всё, что у неё есть. Она хочет, чтобы их история никогда не заканчивалась.</p><p>И если бы ей пришлось выбирать снова — в каждой своей следующей жизни она бы, не задумываясь, выбрала его.</p><div style="text-align:center;margin:30px 0;color:#b8860b;font-size:24px;">❦</div><p style="text-align:center;font-style:italic;color:#8b5a2b;">Соль-Илецк. Вишнёвое дерево. Два дома напротив.<br>Две жизни, ставшие одной.<br><br>14 июля 2023 — и дальше, в бесконечность.<br><br><b>~1700 км. Одно сердце на двоих.</b></p>' }
-    }
+    { left: { type: 'dedication', title: 'Посвящение', text: 'Приветствуем вас!<br><br>Если вы читаете эти строки, значит, ваш близкий человек решился на неожиданный шаг, посвятив вам собственную книгу.<br><br>Этот труд посвящён вам, Альберт.<br><br>Василиса вложила в эту книгу своё сердце, время и душу, тщательно отбирая каждое слово, чтобы передать всю глубину своих чувств к вам.<br><br>Эта книга — это больше, чем просто набор слов. В ней вы найдёте эпизоды смеха, радости, испытаний и побед, сплетённые воедино, как вечное напоминание о любви, которая не знает границ.<br><br><i>С любовью,<br>Comabooks Publishing House</i>' }, right: { type: 'chapter', number: 'Пролог', title: 'Дерево, которое помнит всё', text: '<p>Между двумя домами в маленьком Соль-Илецке есть узкий проход, куда редко заходят люди. Там, в тени заборов, растёт небольшая вишня — не самая высокая, не самая красивая, но единственная в своём роде. Она видела всё.</p><p>Она видела, как две жизни, шедшие параллельно долгие годы, вдруг пересеклись под её ветвями. Как два подростка, даже не подозревавшие о существовании друг друга, научились дышать в унисон.</p><p>Она видела слёзы. Видела смех до коликов. Видела, как они уходили вместе под её шелестящей кроной и возвращались поодиночке, с улыбками, которые невозможно было спрятать от мира.</p><p>И когда её ветви зацвели в очередной раз, она уже знала: эти двое — её дети. Две вишенки на одном черенке.</p>' } },
+    { left: { type: 'chapter', number: 'Глава первая', title: 'Невидимые нити', text: '<p>Бог — великий архитектор. Он не торопится. Он строит мосты задолго до того, как путники узнают имена друг друга.</p><p>Альберт и Василиса жили в домах, стоящих почти напротив. Они ходили в одну школу — школу №5, где коридоры помнят тысячи шагов. Они проходили мимо друг друга сотни, может быть, тысячи раз.</p><p>Ничего. Ни искры. Ни намёка. Потому что время ещё не пришло.</p><p>Но где-то в ткани мироздания уже были протянуты нити — тонкие, серебряные, невидимые глазу. Они ждали.</p>' }, right: { type: 'text', text: '<p>Первой нитью стала семья. Двоюродный брат Альберта женился на старшей сестре Василисы. Так их фамилии оказались в одной строке семейного альбома.</p><p>Василисе было четырнадцать. Она была юной, наивной, глупой — по её собственным словам. Она прогуливала школу с подругой, смеялась громко, носилась по улицам, как ветер.</p><p>Альберт был старше. Он выглядел добрым и, по её словам, мило стеснительным.</p><p>И вот однажды — 18 апреля 2023 года — Василиса с подругой прогуливала школу. Скука. Телефон. И вдруг — мысль: а почему бы не написать ему?</p><p>Она написала. Он ответил.</p><p>И где-то в этот момент первая серебряная нить натянулась и зазвенела, как струна.</p>' } },
+    { left: { type: 'chapter', number: 'Глава вторая', title: 'Вишнёвое дерево', text: '<p>У них не было классического первого свидания. Не было красивого приглашения, не было ресторана, не было букета. У Василисы были строгие родители, которые почти не выпускали её на улицу. У Альберта было терпение.</p><p>Они ловили минуты. Перед школой. После школы. В те редкие часы, когда родители уезжали на рыбалку или засыпали раньше обычного.</p><p>Их тайным местом стал проход между домами. Узкая тропинка, по которой почти никто не ходил. И там, в самом центре этого маленького мира, росло вишнёвое дерево.</p><p>Оно стало свидетелем всего.</p>' }, right: { type: 'text', text: '<p>Первых неловких улыбок. Первых касаний руками, когда они оба делали вид, что это случайно. Первых признаний, сказанных шёпотом. Первых поцелуев — робких, как первый снег.</p><p>Они всерьёз думали, что им нельзя быть вместе, потому что они родственники. Никакой кровной связи между ними не было. Но они были молоды, и это заблуждение стало одной из первых смешных страниц их истории.</p><p>Василиса не старалась произвести хорошее впечатление. Наоборот — она втягивала его в авантюры, была вредной, упрямой, наглой. Никаких масок. Она была собой — и он принимал её такой.</p><p>А он… он смотрел на неё с той самой теплотой и защитой, с какой старший брат оберегает младшую сестру.</p><p>Дерево росло. Они росли. И что-то между ними тоже росло — медленно, как корни, но неудержимо.</p>' } },
+    { left: { type: 'chapter', number: 'Глава третья', title: 'Ночь, когда исчез весь мир', date: '12 июля 2023', text: '<p>Они планировали пойти гулять втроём. Они дошли до дома подруги. Но подруга не вышла.</p><p>И они остались одни.</p><p>Лавочек поблизости не нашлось. И они устроились на автобусной остановке. Было уже поздно. Потом — очень поздно. Потом — около четырёх утра.</p><p>На улицах не было ни души. Казалось, все люди на Земле исчезли, и остались только они двое. Дул тёплый ночной ветерок. Воздух был невероятно чистым.</p><p>Они говорили часами. О школе. О жизни. О будущем. О всём.</p>' }, right: { type: 'text', text: '<p>Они жутко хотели спать. Но при этом было так хорошо вдвоём, что не хотелось расходиться.</p><p>И тогда Василиса положила голову ему на колени. А он бережно и нежно перебирал её волосы.</p><div class="book-quote">Меня окутало такое спокойствие, будто мы оказались в раю.</div><p>Именно тогда она поняла, что влюблена.</p><p>Не в тот момент, когда он впервые взял её за руку. Не в тот момент, когда они впервые поцеловались под вишней. А именно тогда — когда её голова лежала на его коленях, а его пальцы перебирали её волосы.</p><p>Она заснула. Или почти заснула. Он не шевелился, чтобы не разбудить. Он просто сидел и смотрел на неё, и понимал, что эта девочка теперь навсегда.</p>' } },
+    { left: { type: 'chapter', number: 'Глава четвёртая', title: 'Розыгрыш, который стал правдой', text: '<p>Наутро после той ночи они решили разыграть подругу. Василиса сделала скриншот, где Альберт признаётся ей в чувствах и предлагает встречаться. Они отправили его подруге. Посмеялись.</p><p>А потом Альберт написал:</p><div class="book-quote">«Я не шутил. Я правда в тебя влюблён».</div><p>И всё. Никаких красивых слов. Никаких долгих признаний. Просто — правда, сказанная между строк шутки.</p><p>Они начали встречаться. 14 июля 2023 года.</p>' }, right: { type: 'text', text: '<p>Первый подарок, который она сделала ему, — открытка. Без повода. С рисунками и строчками из песни Артура Пирожкова.</p><p>Первый подарок, который он сделал ей, — красные розы с милой запиской о любви.</p><p>Они были детьми. Им было четырнадцать и немного больше. Они ещё не знали, что такое настоящая жизнь. Но они уже знали, что такое настоящая любовь.</p><div class="book-date">07.08.2023</div><div class="book-quote">«И сквозь долгие года и проблемы на нулю, я всё буду напевать, как тебя люблю».</div>' } },
+    { left: { type: 'chapter', number: 'Глава пятая', title: 'Булочка с маком и диванчик', text: '<p>Они росли вместе.</p><p>Василисе было четырнадцать, когда всё началось. Сейчас ей семнадцать. За эти три года она выросла — и её мышление, и взгляды на мир, и поведение изменились полностью.</p><p>Он стал её главным ориентиром. Он многому её научил — мягко объясняя, как устроен этот мир. Он оберегал её от вечных загонов. Он делал её жизнь комфортной.</p><p>А она… она называла его самыми странными словами: от «самого вкусного пирога» и «кабана» до «дивана».</p>' }, right: { type: 'text', text: '<p>Они ссорились. Она обижалась на пустяк, и ему приходилось долго разбираться, что именно пошло не так. Они мирились. Если рядом — просто молча обнимались. Если далеко — извинялись и делали сюрпризы.</p><p>Они смеялись. Он уснул у неё дома. Она проснулась посреди ночи и в полусне выдала ему эпичное: <i>«Иди нафиг отсюда!»</i> — после чего мгновенно провалилась обратно в сон.</p><p>Он решил устроить показательные сборы, надеясь, что она проснётся и раскается.</p><p>Но она так и не проснулась.</p><p>В итоге ему ничего не оставалось, кроме как уйти с глубокой обидой в неизвестном направлении.</p><p>Юмор был большим языком их любви.</p>' } },
+    { left: { type: 'chapter', number: 'Глава шестая', title: '1700 километров', text: '<p>Летом 2025 года его забрали в армию. В сентябре он подписал контракт.</p><p>Мирный. Оренбург. 1700 километров.</p><p>За весь год ему удалось приехать всего два раза. Они не могли быть рядом, когда этого хочется. Не могли просто обнять друг друга.</p><p>Они жили от отпуска до отпуска. Но их чувства не угасли.</p><div class="book-quote">«Любить человека на расстоянии — значит любить не глазами, а сердцем».</div>' }, right: { type: 'text', text: '<p>Она думала о нём всегда и везде. Утром он был первой мыслью, когда она просыпалась. Вечером — последней, когда засыпала.</p><p>Она ловила себя на том, что планировала день так, как будто он рядом. Думать о нём стало частью её жизни.</p><p>А он… он сохранял спокойствие. Что бы ни случилось. В любой плохой ситуации он сохранял ясность ума и способность найти решение. Он не тратил время на жалобы — он просто находил способ.</p><p>Она восхищалась этим больше всего.</p>' } },
+    { left: { type: 'chapter', number: 'Глава седьмая', title: 'Калитка', date: '17 июля 2024', text: '<p>Он должен был приехать в отпуск. Но вернулся на несколько дней раньше.</p><p>Она ничего не подозревала. Спокойно мыла посуду. И тут написал его брат — чтобы она вышла забрать что-то у него.</p><p>Вид у неё был домашний. Поэтому она отправила племянницу. Та несколько раз бегала туда-обратно со словами, что там никого нет.</p><p>Мама заговорщически улыбнулась: <i>«Да иди уже сама выходи».</i></p><p>Она открыла калитку. Сделала шаг.</p>' }, right: { type: 'text', text: '<p>И в ту же секунду её схватили в объятия самые родные руки.</p><p>От неожиданности она сначала вообще ничего не поняла. Начала его бить. Говорить, что он дурак и нельзя так пугать.</p><p>А когда начала осознавать всю ситуацию — их объятия стали самыми крепкими и долгожданными.</p><p>Его приезд для неё стал самым лучшим подарком.</p><div class="book-quote">«В мире бесконечное количество мест, но самое любимое — рядом с тобой».</div><div class="book-date">17.07.2024</div>' } },
+    { left: { type: 'chapter', number: 'Глава восьмая', title: 'Вишнёвое письмо', text: '<p>Если бы ей пришлось переложить свою любовь на бумагу, она бы не искала громких слов. Она бы просто написала, что он стал её домом.</p><div class="book-quote">«Мы встретились, когда я была совсем хрупкой и юной. За эти три года ты раскрасил мою жизнь самыми тёплыми красками.<br><br>Моё чувство к тебе — это не вспышка, которая гаснет. Это ровный, согревающий свет, который горит внутри меня каждую секунду.<br><br>Спасибо за то, что ты есть. За эти три года. За твою бесконечную нежность.<br><br>Я очень люблю тебя, заяц. И эта любовь взрослеет вместе со мной».</div>' }, right: { type: 'chapter', number: 'Глава девятая', title: 'Секрет, который она хранила', text: '<p>Её маленький секрет был в том, что она любила его гораздо сильнее, чем умела показывать.</p><p>Ему иногда казалось, что она не ценит его поступки. Но на самом деле каждое его нежное слово грело ей душу неделями.</p><p>А когда он делал что-то нелепое и смущался, она смеялась вовсе не над ним. Она смеялась от счастья.</p><div class="book-quote">«Теперь ты знаешь, что мой смех = нежность».</div><div class="book-date">21.12.2025</div>' } },
+    { left: { type: 'chapter', number: 'Глава десятая', title: 'Страна Вишневия', text: '<p>Если бы у них была своя страна, она называлась бы Вишневия.</p><p>Там всегда пахло бы летом, тёплым ветром и спелыми ягодами. Это было бы место, где время замирает, а под ветвями деревьев можно спрятаться от любых проблем.</p><p>Цвета страны — бордовый, зелёный, голубой. Земля, покрытая мягким мхом. Тёплая утренняя роса с ароматом спелой вишни. Вечный вечер, чтобы смотреть на звёзды.</p><p>Главные жители — большие преданные собаки, смешные сонные панды и котята.</p>' }, right: { type: 'text', text: '<p>Их дом мечты стоял бы на берегу тихого озера. Панорамные окна. Домашний кинотеатр. Терраса на крыше, где они бы кутались в один плед и смотрели на звёздное небо.</p><p><b>Правила дома:</b></p><p>1. Готовить ужин, убираться, мечтать и строить планы — вместе.</p><p>2. Помогать без просьб, поддерживать без упреков.</p><p>3. Помнить, что мы семья, а не враги.</p><p>4. Самое важное — не потерять романтику.</p>' } },
+    { left: { type: 'chapter', number: 'Глава одиннадцатая', title: 'Золотое правило', text: '<p>Они давно исключили мысль о том, что может произойти что-то, способное разрушить их отношения.</p><p>Поэтому каждая их ссора — это не угроза отношениям, а просто временное разногласие, которое они обязательно решат. Они даже не рассматривают вариант расставания.</p><div class="book-quote">«С тобой даже молчать интереснее, чем разговаривать с другими».</div><div class="book-date">21.06.2024</div>' }, right: { type: 'chapter', number: 'Глава двенадцатая', title: 'Письмо в космос', text: '<p>Если бы они могли отправить совместное послание в космос, они бы объяснили вселенной концепт любви так:</p><div class="book-quote">«Любовь — это когда посреди холодной пустоты космоса расцветает вишнёвый сад.<br><br>Отношения — это хрупкий, но при этом сильный союз двух людей, которые берегут этот сад вопреки любым расстояниям и испытаниям.<br><br>Это знание того, что, как бы далеко мы ни были друг от друга сейчас, мы обязательно встретимся под нашей вишней».</div>' } },
+    { left: { type: 'chapter', number: 'Эпилог', title: 'Всё, что она хотела сказать', text: '<p>Время, которое она прожила с ним, — это самый лучший период в её жизни.</p><p>Её любовь к нему безгранична. Ей не хватит всех слов мира, чтобы описать, как сильно она его любит.</p><p>Она любит в нём всё: каждый сантиметр его тела, его голос, смех и его прекрасную душу.</p><p>Что бы ни случилось, она всегда будет на его стороне. Она хочет быть его домом.</p>' }, right: { type: 'text', text: '<p>Она верила и будет верить в него до конца своих дней.</p><p>Его любовь — это всё, что у неё есть. Она хочет, чтобы их история никогда не заканчивалась.</p><p>И если бы ей пришлось выбирать снова — в каждой своей следующей жизни она бы, не задумываясь, выбрала его.</p><div style="text-align:center;margin:30px 0;color:#b8860b;font-size:24px;">❦</div><p style="text-align:center;font-style:italic;color:#8b5a2b;">Соль-Илецк. Вишнёвое дерево. Два дома напротив.<br>Две жизни, ставшие одной.<br><br>14 июля 2023 — и дальше, в бесконечность.<br><br><b>~1700 км. Одно сердце на двоих.</b></p>' } }
   ];
 
   let romanSpread = 0;
@@ -1841,16 +1835,35 @@
 
   function initRomanBook() { renderRomanSpread(); }
 
-  // ============================================
-  // === PWA ===
-  // ============================================
+  // === PWA + ОБНОВЛЕНИЕ ===
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/ourhistoryOrenburg/sw.js')
-        .then(reg => console.log('✅ SW:', reg.scope))
+        .then(reg => {
+          console.log('✅ SW зарегистрирован:', reg.scope);
+          // Проверяем обновления
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                // Новая версия готова — показываем баннер
+                document.getElementById('update-banner').classList.add('show');
+              }
+            });
+          });
+        })
         .catch(err => console.log('❌ SW:', err));
     });
+
+    // Принудительное обновление по кнопке
+    window.applyUpdate = function() {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage('SKIP_WAITING');
+      }
+      window.location.reload();
+    };
   }
+
   let deferredPrompt;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -1858,7 +1871,7 @@
     const installBtn = document.createElement('button');
     installBtn.id = 'pwa-install-btn';
     installBtn.textContent = '📱 Установить приложение';
-    installBtn.style.cssText = `position: fixed; bottom: 20px; right: 20px; z-index: 9999; padding: 12px 24px; background: var(--gradient-btn); color: white; border: none; border-radius: 50px; font-family: 'Georgia', serif; font-size: 14px; cursor: pointer; box-shadow: 0 8px 24px rgba(176,58,106,0.5); transition: transform 0.2s ease; display: none;`;
+    installBtn.style.cssText = `position: fixed; bottom: calc(80px + var(--safe-bottom)); right: 20px; z-index: 9999; padding: 12px 24px; background: var(--gradient-btn); color: white; border: none; border-radius: 50px; font-family: 'Georgia', serif; font-size: 14px; cursor: pointer; box-shadow: 0 8px 24px rgba(176,58,106,0.5); transition: transform 0.2s ease; display: none; touch-action: manipulation;`;
     installBtn.onmouseover = () => installBtn.style.transform = 'translateY(-2px)';
     installBtn.onmouseout = () => installBtn.style.transform = 'translateY(0)';
     installBtn.addEventListener('click', async () => {
@@ -1877,6 +1890,7 @@
     const btn = document.getElementById('pwa-install-btn');
     if (btn) btn.remove();
     deferredPrompt = null;
+    showToast('🎉 Приложение установлено!', 'success');
   });
 </script>
 </body>
