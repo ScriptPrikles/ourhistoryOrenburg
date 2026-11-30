@@ -1,16 +1,23 @@
-{   {
-     "name": "Альберт и Василиса",
-     "short_name": "Альберт и Василиса",
-     "start_url": "/ourhistoryOrenburg/",
-     "scope": "/ourhistoryOrenburg/",
-     "display": "standalone",
-     "background_color": "#3a1c4a",
-     "theme_color": "#3a1c4a",
-     "icons": [
-       {
-         "src": "/ourhistoryOrenburg/icons/icon-192x192.png",
-         "sizes": "192x192",
-         "type": "image/png"
-       }
-     ]
-   }
+{
+  "name": "Альберт и Василиса",
+  "short_name": "А&В",
+  "description": "Наша история любви",
+  "start_url": "/ourhistoryOrenburg/",
+  "scope": "/ourhistoryOrenburg/",
+  "display": "standalone",
+  "background_color": "#3a1c4a",
+  "theme_color": "#3a1c4a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/ourhistoryOrenburg/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/ourhistoryOrenburg/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
