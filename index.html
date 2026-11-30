@@ -2411,77 +2411,6 @@ window.closeDevMenu = function() {
   document.getElementById('dev-modal').classList.remove('open');
 };
   
-  // Статистика
-  const totalVisits = parseInt(localStorage.getItem('totalVisits') || '0');
-  const uniqueVisitors = parseInt(localStorage.getItem('uniqueVisitors') || '0');
-  const totalDonations = donations.length;
-  const totalAmount = donations.reduce((sum, d) => sum + (d.amount || 0), 0);
-  
-  // Обновляем UI
-  const visitsEl = document.getElementById('dev-total-visits');
-  const onlineEl = document.getElementById('dev-online-users');
-  const uniqueEl = document.getElementById('dev-unique-visitors');
-  const donationsEl = document.getElementById('dev-total-donations');
-  const amountEl = document.getElementById('dev-total-amount');
-  
-  if (visitsEl) visitsEl.textContent = totalVisits;
-  if (onlineEl) onlineEl.textContent = '1'; // Заглушка
-  if (uniqueEl) uniqueEl.textContent = uniqueVisitors;
-  if (donationsEl) donationsEl.textContent = totalDonations;
-  if (amountEl) amountEl.textContent = totalAmount + '₽';
-  
-  // Список донатеров
-  const donatorList = document.getElementById('dev-donator-list');
-  if (donatorList) {
-    if (donations.length === 0) {
-      donatorList.innerHTML = '<div style="text-align: center; opacity: 0.5; padding: 20px;">Пока нет донатов</div>';
-    } else {
-      donatorList.innerHTML = donations.slice().reverse().map(d => `
-        <div class="dev-donator-item">
-          <div class="dev-donator-info">
-            <div class="dev-donator-name">${d.name || 'Аноним'}</div>
-            <div class="dev-donator-date">${d.date || '—'}${d.message ? ' · "' + d.message + '"' : ''}</div>
-          </div>
-          <div class="dev-donator-amount">${d.amount || '—'}₽</div>
-        </div>
-      `).join('');
-    }
-  }
-  
-  // Кнопка добавления доната
-  const addBtn = document.getElementById('dev-add-donation-btn');
-  if (addBtn) {
-    addBtn.onclick = () => {
-      const name = prompt('Имя донатера (или "Аноним"):');
-      if (!name) return;
-      
-      const amount = prompt('Сумма доната (в рублях):');
-      if (!amount || isNaN(amount)) {
-        showToast('❌ Неверная сумма', 'error');
-        return;
-      }
-      
-      const message = prompt('Сообщение (необязательно):') || '';
-      
-      // Показываем инструкцию
-      showToast('📝 Открой donations.json на GitHub и добавь запись', 'info');
-      
-      // Копируем JSON в буфер для удобства
-      const newDonation = {
-        name: name,
-        amount: parseInt(amount),
-        date: new Date().toISOString().split('T')[0],
-        message: message
-      };
-      
-      const jsonText = JSON.stringify(newDonation, null, 2);
-      navigator.clipboard.writeText(jsonText).then(() => {
-        showToast('✅ JSON скопирован! Вставь в donations.json', 'success');
-      });
-    };
-  }
-}
-
 // === QR И КАРТА ===
 window.showQR = function() {
   document.getElementById('qr-modal').classList.add('open');
@@ -2496,8 +2425,6 @@ window.copyCard = function() {
   copyToClipboard(cardNumber);
   closeQR();
   showToast('💳 Номер карты скопирован!', 'success');
-};
-
 };
 
 window.copyToClipboard = async function(text) {
