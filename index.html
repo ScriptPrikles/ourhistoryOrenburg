@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <title>Альберт & Василиса</title>
 
-<!-- === ЗАПРЕТ КЭШИРОВАНИЯ HTML (решает баг с гостем) === -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -698,7 +697,6 @@
     .cover-title { font-size: 20px; }
   }
 
-  /* Отключаем анимации для пользователей с prefers-reduced-motion */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -708,12 +706,146 @@
     .book-cover { transition: none; }
   }
 
-  /* Оптимизация для тёмных экранов OLED */
-  @media (prefers-color-scheme: dark) {
-    html { color-scheme: dark; }
+  @media (prefers-color-scheme: dark) { html { color-scheme: dark; } }
+  @media (prefers-color-scheme: light) { html { color-scheme: light; } }
+
+  /* === СТРАНИЦА ДОНАТА === */
+  .donate-card { position: relative; overflow: hidden; padding: 50px 30px 40px; }
+  .donate-hearts { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .heart-float { position: absolute; font-size: 24px; opacity: 0.3; animation: heartFloat 8s ease-in-out infinite; }
+  .heart-float:nth-child(1) { left: 10%; animation-delay: 0s; }
+  .heart-float:nth-child(2) { left: 30%; animation-delay: 2s; }
+  .heart-float:nth-child(3) { left: 50%; animation-delay: 4s; }
+  .heart-float:nth-child(4) { left: 70%; animation-delay: 6s; }
+  .heart-float:nth-child(5) { left: 90%; animation-delay: 1s; }
+  @keyframes heartFloat {
+    0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
   }
-  @media (prefers-color-scheme: light) {
-    html { color-scheme: light; }
+  .donate-description { margin: 25px 0; font-size: 15px; line-height: 1.6; opacity: 0.85; position: relative; z-index: 1; }
+  .donate-description p { margin-bottom: 10px; }
+  .donate-goals { display: grid; gap: 15px; margin: 25px 0; position: relative; z-index: 1; }
+  .goal-item { display: flex; align-items: center; gap: 15px; padding: 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; transition: transform 0.2s; }
+  .goal-item:hover { transform: translateY(-2px); }
+  .goal-icon { font-size: 32px; flex-shrink: 0; }
+  .goal-text { flex: 1; }
+  .goal-title { font-size: 14px; font-weight: bold; margin-bottom: 8px; }
+  .goal-progress { height: 8px; background: var(--input-bg); border-radius: 10px; overflow: hidden; margin-bottom: 5px; }
+  .goal-bar { height: 100%; background: var(--gradient-btn); border-radius: 10px; transition: width 1s ease; box-shadow: 0 0 10px rgba(176, 58, 106, 0.5); }
+  .goal-amount { font-size: 12px; opacity: 0.7; }
+  .donate-button-wrapper { margin: 30px 0; text-align: center; position: relative; z-index: 1; }
+  .donate-button-label { font-size: 16px; margin-bottom: 15px; opacity: 0.9; }
+  .yoomoney-iframe-container { display: inline-block; padding: 20px; background: linear-gradient(135deg, rgba(176, 58, 106, 0.1), rgba(122, 42, 138, 0.1)); border: 2px solid var(--accent-pink); border-radius: 20px; box-shadow: 0 10px 40px rgba(176, 58, 106, 0.3); transition: all 0.3s ease; animation: pulseGlow 2s ease-in-out infinite; position: relative; }
+  .yoomoney-iframe-container:hover { transform: scale(1.05); box-shadow: 0 15px 50px rgba(176, 58, 106, 0.5); }
+  @keyframes pulseGlow { 0%, 100% { box-shadow: 0 10px 40px rgba(176, 58, 106, 0.3); } 50% { box-shadow: 0 10px 40px rgba(176, 58, 106, 0.6); } }
+  .donate-security { margin-top: 12px; font-size: 12px; opacity: 0.6; }
+  .donate-alternatives { margin-top: 35px; padding-top: 30px; border-top: 1px solid var(--card-border); position: relative; z-index: 1; }
+  .alternatives-title { font-size: 14px; margin-bottom: 20px; opacity: 0.8; text-align: center; }
+  .alternative-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .method-card { padding: 20px 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.3s ease; touch-action: manipulation; }
+  .method-card:hover { transform: translateY(-5px); background: rgba(255, 158, 203, 0.1); border-color: var(--accent-pink); box-shadow: 0 10px 30px rgba(176, 58, 106, 0.3); }
+  .method-icon { font-size: 32px; margin-bottom: 8px; }
+  .method-name { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+  .method-desc { font-size: 11px; opacity: 0.6; }
+  .qr-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 15000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .qr-modal.open { opacity: 1; pointer-events: auto; }
+  .qr-modal-content { background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 24px; padding: 30px; max-width: 400px; width: 100%; text-align: center; position: relative; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .qr-modal.open .qr-modal-content { transform: scale(1); }
+  .qr-close { position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; padding: 4px 10px; border-radius: 8px; transition: 0.2s; touch-action: manipulation; }
+  .qr-close:hover { background: var(--card-bg); color: var(--text-primary); }
+  .qr-title { font-size: 20px; margin-bottom: 20px; }
+  .qr-image { margin: 20px 0; }
+  .qr-card-number { font-size: 14px; margin: 15px 0; opacity: 0.8; font-family: 'Courier New', monospace; letter-spacing: 1px; }
+  .qr-copy-btn { width: 100%; padding: 12px; background: var(--gradient-btn); color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 14px; cursor: pointer; transition: 0.2s; touch-action: manipulation; }
+  .qr-copy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(176, 58, 106, 0.4); }
+
+  /* === ДОНАТ ФОРМА === */
+  .donate-form-container { margin: 20px 0; padding: 20px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; position: relative; z-index: 1; }
+  .donate-form-title { font-size: 16px; margin-bottom: 15px; opacity: 0.9; }
+  .donate-name-input { width: 100%; padding: 12px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 14px; margin-bottom: 12px; }
+  .donate-name-input:focus { outline: none; border-color: var(--accent-pink); }
+  .donate-anonymous-btn { width: 100%; padding: 10px; background: transparent; border: 1px solid var(--card-border); border-radius: 10px; color: var(--text-muted); font-family: inherit; font-size: 13px; cursor: pointer; transition: 0.2s; touch-action: manipulation; }
+  .donate-anonymous-btn:hover { background: var(--card-bg); color: var(--text-primary); }
+
+  /* === ПОСЛЕДНИЕ ДОНАТЕРЫ (tooltip) === */
+  .donate-tooltip { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) scale(0.9); background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; min-width: 280px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 100; }
+  .donate-tooltip.show { opacity: 1; transform: translateX(-50%) scale(1); pointer-events: auto; }
+  .donate-tooltip-title { font-size: 13px; font-weight: bold; margin-bottom: 10px; opacity: 0.9; }
+  .donate-tooltip-list { list-style: none; padding: 0; margin: 0; }
+  .donate-tooltip-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--card-border); font-size: 13px; }
+  .donate-tooltip-item:last-child { border-bottom: none; }
+  .donate-tooltip-name { opacity: 0.9; }
+  .donate-tooltip-amount { color: var(--accent-pink); font-weight: bold; }
+
+  /* === МОДАЛКА ДОНАТА 500+ === */
+  .donate-500-modal { position: fixed; bottom: 20px; right: 20px; z-index: 14000; max-width: 320px; background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); opacity: 0; transform: translateY(100px); pointer-events: none; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .donate-500-modal.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .donate-500-modal.hide { opacity: 0; transform: translateY(100px); }
+  .donate-500-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; }
+  .donate-500-title { font-size: 15px; font-weight: bold; }
+  .donate-500-close { background: transparent; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 6px; touch-action: manipulation; }
+  .donate-500-close:hover { background: var(--card-bg); }
+  .donate-500-message { font-size: 13px; opacity: 0.85; line-height: 1.5; margin-bottom: 12px; }
+  .donate-500-amount { font-size: 18px; font-weight: bold; color: var(--accent-pink); margin-bottom: 8px; }
+
+  /* === МЕНЮ РАЗРАБОТЧИКА === */
+  .dev-modal { position: fixed; inset: 0; z-index: 11000; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .dev-modal.open { opacity: 1; pointer-events: auto; }
+  .dev-content { background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 24px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 30px 28px; box-shadow: 0 30px 80px rgba(0,0,0,0.6); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .dev-modal.open .dev-content { transform: scale(1); }
+  .dev-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--card-border); }
+  .dev-header h2 { font-size: 22px; font-weight: normal; display: flex; align-items: center; gap: 10px; }
+  .dev-close { background: transparent; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; padding: 4px 10px; border-radius: 8px; transition: 0.2s; touch-action: manipulation; }
+  .dev-close:hover { background: var(--card-bg); color: var(--text-primary); }
+  .dev-section { margin-bottom: 25px; }
+  .dev-section:last-child { margin-bottom: 0; }
+  .dev-section-title { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent-pink); opacity: 0.8; margin-bottom: 14px; font-weight: bold; }
+  .dev-stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .dev-stat-card { padding: 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; }
+  .dev-stat-label { font-size: 11px; opacity: 0.7; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .dev-stat-value { font-size: 24px; font-weight: bold; color: var(--accent-pink); }
+  .dev-donator-list { max-height: 300px; overflow-y: auto; }
+  .dev-donator-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 8px; }
+  .dev-donator-info { flex: 1; }
+  .dev-donator-name { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+  .dev-donator-date { font-size: 11px; opacity: 0.6; }
+  .dev-donator-amount { font-size: 16px; font-weight: bold; color: var(--accent-pink); }
+
+  /* === ПРИВЕТСТВИЕ ГОСТЯ === */
+  .welcome-modal { position: fixed; inset: 0; z-index: 16000; background: rgba(0,0,0,0.7); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+  .welcome-modal.open { opacity: 1; pointer-events: auto; }
+  .welcome-content { background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 24px; max-width: 450px; width: 100%; padding: 40px 30px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,0.6); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .welcome-modal.open .welcome-content { transform: scale(1); }
+  .welcome-icon { font-size: 64px; margin-bottom: 20px; animation: welcomeBounce 1s ease-in-out; }
+  @keyframes welcomeBounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+  .welcome-title { font-size: 28px; margin-bottom: 15px; background: linear-gradient(90deg, #ff9ecb, #c58fff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .welcome-message { font-size: 15px; line-height: 1.6; opacity: 0.85; margin-bottom: 25px; }
+  .welcome-close-btn { padding: 14px 32px; background: var(--gradient-btn); color: #fff; border: none; border-radius: 50px; font-family: inherit; font-size: 15px; cursor: pointer; transition: 0.2s; touch-action: manipulation; }
+  .welcome-close-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(176, 58, 106, 0.4); }
+
+  /* === ПРЕДСТАВЛЕНИЕ ГОСТЯ === */
+  .guest-intro-modal { position: fixed; inset: 0; z-index: 15500; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .guest-intro-modal.open { opacity: 1; pointer-events: auto; }
+  .guest-intro-content { background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 24px; max-width: 400px; width: 100%; padding: 30px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,0.6); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .guest-intro-modal.open .guest-intro-content { transform: scale(1); }
+  .guest-intro-title { font-size: 22px; margin-bottom: 15px; }
+  .guest-intro-input { width: 100%; padding: 14px; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; color: var(--text-primary); font-family: inherit; font-size: 16px; margin-bottom: 15px; }
+  .guest-intro-input:focus { outline: none; border-color: var(--accent-pink); }
+  .guest-intro-buttons { display: flex; gap: 10px; }
+  .guest-intro-btn { flex: 1; padding: 12px; background: var(--gradient-btn); color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 14px; cursor: pointer; transition: 0.2s; touch-action: manipulation; }
+  .guest-intro-btn:hover { transform: translateY(-2px); }
+  .guest-intro-btn.secondary { background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); }
+
+  @media (max-width: 520px) {
+    .donate-card { padding: 35px 20px 30px; }
+    .alternative-methods { grid-template-columns: 1fr; }
+    .yoomoney-iframe-container { padding: 15px; }
+    .goal-item { flex-direction: column; text-align: center; }
+    .qr-modal-content { padding: 25px 20px; }
+    .dev-stat-grid { grid-template-columns: 1fr; }
+    .donate-500-modal { right: 10px; left: 10px; max-width: none; }
   }
 </style>
 </head>
@@ -740,6 +872,7 @@
     <button data-page="results" id="nav-results" class="hidden">Результаты 🏆</button>
     <button data-page="plans">Планы</button>
     <button data-page="moments">Моменты</button>
+    <button data-page="donate">Поддержать 💝</button>
 
     <div class="account-wrapper" id="account-wrapper">
       <button class="account-btn" onclick="toggleAccountMenu(event)" aria-label="Меню аккаунта">
@@ -756,6 +889,9 @@
         </button>
         <button class="dropdown-item" onclick="shareSite()">
           <span class="icon">🔗</span><span>Поделиться</span>
+        </button>
+        <button class="dropdown-item hidden" id="dev-menu-btn" onclick="openDevMenu()">
+          <span class="icon">🛠️</span><span>Меню разработчика</span>
         </button>
         <div class="dropdown-divider"></div>
         <button class="dropdown-item danger" onclick="logout()">
@@ -932,6 +1068,121 @@
       </div>
     </div>
   </section>
+
+  <!-- === СТРАНИЦА ДОНАТА === -->
+  <section class="page" id="page-donate">
+    <div class="card donate-card">
+      <div class="donate-hearts">
+        <span class="heart-float">💝</span>
+        <span class="heart-float">💖</span>
+        <span class="heart-float">💕</span>
+        <span class="heart-float">✨</span>
+        <span class="heart-float">💗</span>
+      </div>
+
+      <div class="title">поддержать проект</div>
+      <div class="names" style="font-size:32px;">Если сайт тронул твоё сердце 💝</div>
+      
+      <div class="donate-description">
+        <p>Этот сайт создан с любовью, но его поддержка требует времени и ресурсов.</p>
+        <p>Если ты хочешь помочь нам продолжать — любая сумма будет бесценна!</p>
+      </div>
+
+      <div class="donate-goals">
+        <div class="goal-item">
+          <div class="goal-icon">🌐</div>
+          <div class="goal-text">
+            <div class="goal-title">Домен на год</div>
+            <div class="goal-progress">
+              <div class="goal-bar" style="width: 65%;"></div>
+            </div>
+            <div class="goal-amount">650₽ из 1000₽</div>
+          </div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-icon">⚡</div>
+          <div class="goal-text">
+            <div class="goal-title">Хостинг</div>
+            <div class="goal-progress">
+              <div class="goal-bar" style="width: 40%;"></div>
+            </div>
+            <div class="goal-amount">200₽ из 500₽</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Форма благодарности -->
+      <div class="donate-form-container">
+        <div class="donate-form-title">Как к тебе обращаться? 💌</div>
+        <input type="text" class="donate-name-input" id="donate-name" placeholder="Твоё имя (необязательно)">
+        <button class="donate-anonymous-btn" onclick="setAnonymous()">🎭 Отправить анонимно</button>
+      </div>
+
+      <!-- Кнопка ЮMoney с tooltip -->
+      <div class="donate-button-wrapper" id="donate-button-wrapper">
+        <div class="donate-button-label">Нажми и поддержи 💝</div>
+        <div class="yoomoney-iframe-container" id="yoomoney-container">
+          <iframe 
+            src="https://yoomoney.ru/quickpay/fundraise/button?billNumber=1LS8DL5L9ED.261130&" 
+            width="330" 
+            height="50" 
+            frameborder="0" 
+            allowtransparency="true" 
+            scrolling="no">
+          </iframe>
+          <!-- Tooltip с последними донатерами -->
+          <div class="donate-tooltip" id="donate-tooltip">
+            <div class="donate-tooltip-title">🏆 Последние донатеры:</div>
+            <ul class="donate-tooltip-list" id="donate-tooltip-list">
+              <li class="donate-tooltip-item">
+                <span class="donate-tooltip-name">Загрузка...</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="donate-security">
+          🔒 Безопасная оплата через ЮMoney
+        </div>
+      </div>
+
+      <div class="donate-alternatives">
+        <div class="alternatives-title">Или выбери другой способ:</div>
+        <div class="alternative-methods">
+          <div class="method-card" onclick="showQR()">
+            <div class="method-icon">📱</div>
+            <div class="method-name">QR-код</div>
+            <div class="method-desc">Сбербанк</div>
+          </div>
+          <div class="method-card" onclick="copyCard()">
+            <div class="method-icon">💳</div>
+            <div class="method-name">Карта</div>
+            <div class="method-desc">Скопировать номер</div>
+          </div>
+          <div class="method-card" onclick="copyCrypto()">
+            <div class="method-icon">₿</div>
+            <div class="method-name">Крипто</div>
+            <div class="method-desc">BTC / USDT</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-modal" id="qr-modal" onclick="if(event.target===this) closeQR()">
+        <div class="qr-modal-content">
+          <button class="qr-close" onclick="closeQR()">✕</button>
+          <div class="qr-title">Отсканируй QR-код</div>
+          <div class="qr-image">
+            <img src="qr-code.png" alt="QR-код для доната" style="width: 250px; height: 250px; border-radius: 16px; background: #fff; padding: 15px;">
+          </div>
+          <div class="qr-card-number">ЮMoney: 5599002019273822</div>
+          <button class="qr-copy-btn" onclick="copyCard()">📋 Скопировать номер</button>
+        </div>
+      </div>
+
+      <div class="signature" style="margin-top: 30px;">
+        Спасибо за поддержку! Каждое пожертвование помогает нам продолжать ❤️
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- === МОДАЛКА НАСТРОЕК === -->
@@ -941,7 +1192,6 @@
       <h2>⚙️ Настройки</h2>
       <button class="settings-close" onclick="closeSettings()" aria-label="Закрыть">✕</button>
     </div>
-
     <div class="settings-section">
       <div class="settings-section-title">Оформление</div>
       <div class="setting-row">
@@ -987,7 +1237,6 @@
         <div class="toggle" id="toggle-compact" onclick="toggleSetting('compact')"></div>
       </div>
     </div>
-
     <div class="settings-section">
       <div class="settings-section-title">Поведение</div>
       <div class="setting-row">
@@ -1012,11 +1261,95 @@
         <div class="toggle on" id="toggle-petals" onclick="toggleSetting('petals')"></div>
       </div>
     </div>
-
     <div class="settings-section">
       <div class="settings-section-title">Данные</div>
       <button class="settings-btn secondary" onclick="resetSettings()">🔄 Сбросить настройки</button>
       <button class="settings-btn danger" onclick="clearAllData()">🗑️ Очистить все данные</button>
+    </div>
+  </div>
+</div>
+
+<!-- === МОДАЛКА РАЗРАБОТЧИКА === -->
+<div class="dev-modal" id="dev-modal" onclick="if(event.target===this) closeDevMenu()">
+  <div class="dev-content">
+    <div class="dev-header">
+      <h2>🛠️ Меню разработчика</h2>
+      <button class="dev-close" onclick="closeDevMenu()" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="dev-section">
+      <div class="dev-section-title">Статистика сайта</div>
+      <div class="dev-stat-grid">
+        <div class="dev-stat-card">
+          <div class="dev-stat-label">Всего посещений</div>
+          <div class="dev-stat-value" id="dev-total-visits">0</div>
+        </div>
+        <div class="dev-stat-card">
+          <div class="dev-stat-label">Сейчас онлайн</div>
+          <div class="dev-stat-value" id="dev-online-users">1</div>
+        </div>
+        <div class="dev-stat-card">
+          <div class="dev-stat-label">Уникальных гостей</div>
+          <div class="dev-stat-value" id="dev-unique-visitors">0</div>
+        </div>
+        <div class="dev-stat-card">
+          <div class="dev-stat-label">Всего донатов</div>
+          <div class="dev-stat-value" id="dev-total-donations">0</div>
+        </div>
+        <div class="dev-stat-card">
+          <div class="dev-stat-label">Собрано всего</div>
+          <div class="dev-stat-value" id="dev-total-amount">0₽</div>
+        </div>
+      </div>
+    </div>
+    <div class="dev-section">
+      <div class="dev-section-title">Все донатеры</div>
+      <div class="dev-donator-list" id="dev-donator-list">
+        <div style="text-align: center; opacity: 0.5; padding: 20px;">Загрузка...</div>
+      </div>
+    </div>
+    <div class="dev-section">
+      <div class="dev-section-title">Управление</div>
+      <button class="settings-btn" id="dev-add-donation-btn">➕ Добавить донат</button>
+      <p style="font-size: 11px; opacity: 0.6; margin-top: 10px; text-align: center;">
+        При получении доната открой donations.json на GitHub и добавь новую запись
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- === МОДАЛКА ДОНАТА 500+ === -->
+<div class="donate-500-modal" id="donate-500-modal">
+  <div class="donate-500-header">
+    <div class="donate-500-title">🎉 Новый донат!</div>
+    <button class="donate-500-close" onclick="closeDonate500()">✕</button>
+  </div>
+  <div class="donate-500-amount" id="donate-500-amount">500₽</div>
+  <div class="donate-500-message" id="donate-500-message">
+    Кто-то только что поддержал проект!
+  </div>
+</div>
+
+<!-- === ПРИВЕТСТВИЕ ГОСТЯ === -->
+<div class="welcome-modal" id="welcome-modal">
+  <div class="welcome-content">
+    <div class="welcome-icon">👋</div>
+    <div class="welcome-title">Добро пожаловать!</div>
+    <div class="welcome-message" id="welcome-message">
+      Рады видеть тебя на нашем сайте! Здесь ты найдёшь нашу историю, воспоминания и планы на будущее.
+    </div>
+    <button class="welcome-close-btn" onclick="closeWelcome()">Начать исследование ✨</button>
+  </div>
+</div>
+
+<!-- === ПРЕДСТАВЛЕНИЕ ГОСТЯ === -->
+<div class="guest-intro-modal" id="guest-intro-modal">
+  <div class="guest-intro-content">
+    <div class="welcome-icon">💝</div>
+    <div class="guest-intro-title">Как к тебе обращаться?</div>
+    <input type="text" class="guest-intro-input" id="guest-intro-name" placeholder="Твоё имя">
+    <div class="guest-intro-buttons">
+      <button class="guest-intro-btn secondary" onclick="skipGuestIntro()">Пропустить</button>
+      <button class="guest-intro-btn" onclick="submitGuestIntro()">Продолжить</button>
     </div>
   </div>
 </div>
@@ -1074,6 +1407,7 @@
   let currentRole = 'guest';
   let pageFlipInstance = null;
   let decorationsStarted = false;
+  let guestName = '';
 
   // === НАСТРОЙКИ ===
   const DEFAULT_SETTINGS = {
@@ -1200,17 +1534,28 @@
     if (e.key === 'Escape') {
       document.getElementById('account-wrapper')?.classList.remove('open');
       closeSettings();
+      closeDevMenu();
+      closeWelcome();
+      closeGuestIntro();
     }
   });
 
   function updateAccountUI(role) {
     const avatar = document.getElementById('account-avatar');
     const name = document.getElementById('account-name');
+    const devBtn = document.getElementById('dev-menu-btn');
     const initials = { albert: 'А', vasilisa: 'В', guest: 'Г' };
-    const names = { albert: 'Альберт', vasilisa: 'Василиса', guest: 'Гость' };
+    const names = { albert: 'Альберт', vasilisa: 'Василиса', guest: guestName || 'Гость' };
     avatar.textContent = initials[role] || 'Г';
     avatar.classList.toggle('guest', role === 'guest');
     name.textContent = names[role] || 'Гость';
+    
+    // Показываем меню разработчика только для Альберта и Василисы
+    if (role === 'albert' || role === 'vasilisa') {
+      devBtn.classList.remove('hidden');
+    } else {
+      devBtn.classList.add('hidden');
+    }
   }
 
   // === ДЕЙСТВИЯ МЕНЮ ===
@@ -1246,6 +1591,56 @@
     }
   };
 
+  // === МЕНЮ РАЗРАБОТЧИКА ===
+  window.openDevMenu = async function() {
+    document.getElementById('account-wrapper').classList.remove('open');
+    document.getElementById('dev-modal').classList.add('open');
+    await loadDevStats();
+  };
+
+  window.closeDevMenu = function() {
+    document.getElementById('dev-modal').classList.remove('open');
+  };
+
+  async function loadDevStats() {
+    try {
+      const { db, collection, getDocs, query, orderBy, limit } = await getDb();
+      
+      // Загружаем последние 20 донатов
+      const donationsSnap = await getDocs(query(collection(db, "donations"), orderBy("date", "desc"), limit(20)));
+      const donations = [];
+      donationsSnap.forEach(doc => donations.push({ id: doc.id, ...doc.data() }));
+      
+      // Обновляем UI
+      document.getElementById('dev-total-donations').textContent = donations.length;
+      
+      const donatorList = document.getElementById('dev-donator-list');
+      if (donations.length === 0) {
+        donatorList.innerHTML = '<div style="text-align: center; opacity: 0.5; padding: 20px;">Пока нет донатов</div>';
+      } else {
+        donatorList.innerHTML = donations.map(d => `
+          <div class="dev-donator-item">
+            <div class="dev-donator-info">
+              <div class="dev-donator-name">${d.name || 'Аноним'}</div>
+              <div class="dev-donator-date">${new Date(d.date).toLocaleString('ru-RU')}</div>
+            </div>
+            <div class="dev-donator-amount">${d.amount || '—'}₽</div>
+          </div>
+        `).join('');
+      }
+      
+      // Статистика посещений (из localStorage для демо)
+      const totalVisits = parseInt(localStorage.getItem('totalVisits') || '0');
+      const uniqueVisitors = parseInt(localStorage.getItem('uniqueVisitors') || '0');
+      document.getElementById('dev-total-visits').textContent = totalVisits;
+      document.getElementById('dev-unique-visitors').textContent = uniqueVisitors;
+      document.getElementById('dev-online-users').textContent = '1'; // Заглушка
+      
+    } catch (e) {
+      console.error('Ошибка загрузки статистики:', e);
+    }
+  }
+
   // === ФОНОВЫЕ АНИМАЦИИ ===
   let floatsInterval = null;
   let starsContainer = null;
@@ -1254,7 +1649,6 @@
     if (decorationsStarted) return;
     decorationsStarted = true;
 
-    // Проверяем prefers-reduced-motion
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     starsContainer = document.createElement('div');
@@ -1351,12 +1745,17 @@
     setRoleUI('guest');
     updateCounter();
     if (settings.animations) startDecorations();
-    showToast('👋 Добро пожаловать, гость!', 'info');
+    
+    // Показываем модалку представления
+    setTimeout(() => {
+      document.getElementById('guest-intro-modal').classList.add('open');
+    }, 500);
   };
 
   window.logout = async function() {
     document.getElementById('account-wrapper').classList.remove('open');
     localStorage.removeItem('isGuest');
+    localStorage.removeItem('guestName');
     try {
       const { auth, signOut } = await getAuthModule();
       if (auth.currentUser) { await signOut(auth); }
@@ -1364,14 +1763,81 @@
     location.reload();
   };
 
+  // === ПРЕДСТАВЛЕНИЕ ГОСТЯ ===
+  window.skipGuestIntro = function() {
+    guestName = 'Гость';
+    localStorage.setItem('guestName', guestName);
+    closeGuestIntro();
+    showWelcome();
+  };
+
+  window.submitGuestIntro = function() {
+    const nameInput = document.getElementById('guest-intro-name');
+    const name = nameInput.value.trim();
+    if (!name) {
+      showToast('Пожалуйста, введи имя!', 'error');
+      return;
+    }
+    guestName = name;
+    localStorage.setItem('guestName', guestName);
+    closeGuestIntro();
+    showWelcome();
+  };
+
+  window.closeGuestIntro = function() {
+    document.getElementById('guest-intro-modal').classList.remove('open');
+  };
+
+  window.showWelcome = function() {
+    const welcomeMsg = document.getElementById('welcome-message');
+    if (guestName && guestName !== 'Гость') {
+      welcomeMsg.innerHTML = `Рады видеть тебя, <b>${guestName}</b>! 🎉<br><br>Здесь ты найдёшь нашу историю, воспоминания и планы на будущее. Приятного просмотра!`;
+    } else {
+      welcomeMsg.innerHTML = 'Рады видеть тебя на нашем сайте! 🎉<br><br>Здесь ты найдёшь нашу историю, воспоминания и планы на будущее. Приятного просмотра!';
+    }
+    document.getElementById('welcome-modal').classList.add('open');
+    updateAccountUI('guest');
+  };
+
+  window.closeWelcome = function() {
+    document.getElementById('welcome-modal').classList.remove('open');
+  };
+
   async function init() {
     loadSettings();
+    
+    // Загружаем имя гостя если есть
+    guestName = localStorage.getItem('guestName') || '';
+    
+    // Увеличиваем счётчик посещений
+    let totalVisits = parseInt(localStorage.getItem('totalVisits') || '0');
+    totalVisits++;
+    localStorage.setItem('totalVisits', totalVisits.toString());
+    
+    // Уникальные посетители (по sessionId)
+    let sessionId = localStorage.getItem('sessionId');
+    if (!sessionId) {
+      sessionId = Math.random().toString(36).substr(2, 9);
+      localStorage.setItem('sessionId', sessionId);
+      let uniqueVisitors = parseInt(localStorage.getItem('uniqueVisitors') || '0');
+      uniqueVisitors++;
+      localStorage.setItem('uniqueVisitors', uniqueVisitors.toString());
+    }
+    
     if (localStorage.getItem('isGuest') === 'true') {
       loginScreen.classList.add('hidden');
       mainContent.classList.remove('hidden');
       setRoleUI('guest');
       updateCounter();
       if (settings.animations) startDecorations();
+      
+      // Показываем приветствие если это первый вход
+      if (!localStorage.getItem('welcomeShown')) {
+        setTimeout(() => {
+          showWelcome();
+          localStorage.setItem('welcomeShown', 'true');
+        }, 1000);
+      }
       return;
     }
     const { auth, onAuthStateChanged } = await getAuthModule();
@@ -1492,6 +1958,8 @@
       if (btn.dataset.page === 'roman') initRomanBook();
       if (btn.dataset.page === 'plans') loadPlans();
       if (btn.dataset.page === 'moments') loadMoments();
+loadDonations();
+      if (btn.dataset.page === 'donate') loadRecentDonators();
     });
   });
 
@@ -1835,18 +2303,233 @@
 
   function initRomanBook() { renderRomanSpread(); }
 
-  // === PWA + ОБНОВЛЕНИЕ ===
+// === ДОНАТЫ (через JSON файл — БЕЗ Firestore!) ===
+let donateName = '';
+let isAnonymous = false;
+let donationsList = []; // Сюда загрузятся донаты
+
+// Загрузка донатов из JSON файла
+async function loadDonations() {
+  try {
+    // ЗАМЕНИ 'ourhistoryOrenburg' на реальное имя!
+    const response = await fetch('/ourhistoryOrenburg/donations.json?t=' + Date.now());
+    donationsList = await response.json();
+    return donationsList;
+  } catch (e) {
+    console.error('Ошибка загрузки донатов:', e);
+    return [];
+  }
+}
+
+// Показать последние 7 донатеров в tooltip
+async function loadRecentDonators() {
+  const list = await loadDonations();
+  const tooltipList = document.getElementById('donate-tooltip-list');
+  
+  if (!tooltipList) return;
+  
+  // Берём последние 7 (с конца массива)
+  const recent = list.slice(-7).reverse();
+  
+  if (recent.length === 0) {
+    tooltipList.innerHTML = '<li class="donate-tooltip-item"><span class="donate-tooltip-name">Пока нет донатеров</span></li>';
+    return;
+  }
+  
+  tooltipList.innerHTML = '';
+  recent.forEach(d => {
+    const li = document.createElement('li');
+    li.className = 'donate-tooltip-item';
+    li.innerHTML = `
+      <span class="donate-tooltip-name">${d.name || 'Аноним'}</span>
+      <span class="donate-tooltip-amount">${d.amount || '—'}₽</span>
+    `;
+    tooltipList.appendChild(li);
+  });
+}
+
+// Показать уведомление о донате 500+
+function showDonate500(amount, name) {
+  const modal = document.getElementById('donate-500-modal');
+  if (!modal) return;
+  
+  document.getElementById('donate-500-amount').textContent = `${amount}₽`;
+  document.getElementById('donate-500-message').textContent = 
+    name && name !== 'Аноним' 
+      ? `${name} только что поддержал проект!` 
+      : 'Кто-то только что поддержал проект!';
+  
+  modal.classList.add('show');
+  setTimeout(() => {
+    modal.classList.add('hide');
+    setTimeout(() => {
+      modal.classList.remove('show', 'hide');
+    }, 500);
+  }, 5000);
+}
+
+window.closeDonate500 = function() {
+  const modal = document.getElementById('donate-500-modal');
+  if (!modal) return;
+  modal.classList.add('hide');
+  setTimeout(() => {
+    modal.classList.remove('show', 'hide');
+  }, 500);
+};
+
+// Анонимный донат
+window.setAnonymous = function() {
+  isAnonymous = true;
+  donateName = 'Аноним';
+  const input = document.getElementById('donate-name');
+  if (input) input.value = '';
+  showToast('🎭 Ты будешь анонимным донатером', 'info');
+};
+
+// Tooltip при наведении
+const donateContainer = document.getElementById('yoomoney-container');
+const donateTooltip = document.getElementById('donate-tooltip');
+
+if (donateContainer && donateTooltip) {
+  donateContainer.addEventListener('mouseenter', () => {
+    donateTooltip.classList.add('show');
+  });
+  
+  donateContainer.addEventListener('mouseleave', () => {
+    donateTooltip.classList.remove('show');
+  });
+}
+
+// === МЕНЮ РАЗРАБОТЧИКА (упрощённое, без Firestore) ===
+window.openDevMenu = function() {
+  document.getElementById('account-wrapper').classList.remove('open');
+  document.getElementById('dev-modal').classList.add('open');
+  loadDevStats();
+};
+
+window.closeDevMenu = function() {
+  document.getElementById('dev-modal').classList.remove('open');
+};
+
+async function loadDevStats() {
+  // Загружаем донаты
+  const donations = await loadDonations();
+  
+  // Статистика
+  const totalVisits = parseInt(localStorage.getItem('totalVisits') || '0');
+  const uniqueVisitors = parseInt(localStorage.getItem('uniqueVisitors') || '0');
+  const totalDonations = donations.length;
+  const totalAmount = donations.reduce((sum, d) => sum + (d.amount || 0), 0);
+  
+  // Обновляем UI
+  const visitsEl = document.getElementById('dev-total-visits');
+  const onlineEl = document.getElementById('dev-online-users');
+  const uniqueEl = document.getElementById('dev-unique-visitors');
+  const donationsEl = document.getElementById('dev-total-donations');
+  const amountEl = document.getElementById('dev-total-amount');
+  
+  if (visitsEl) visitsEl.textContent = totalVisits;
+  if (onlineEl) onlineEl.textContent = '1'; // Заглушка
+  if (uniqueEl) uniqueEl.textContent = uniqueVisitors;
+  if (donationsEl) donationsEl.textContent = totalDonations;
+  if (amountEl) amountEl.textContent = totalAmount + '₽';
+  
+  // Список донатеров
+  const donatorList = document.getElementById('dev-donator-list');
+  if (donatorList) {
+    if (donations.length === 0) {
+      donatorList.innerHTML = '<div style="text-align: center; opacity: 0.5; padding: 20px;">Пока нет донатов</div>';
+    } else {
+      donatorList.innerHTML = donations.slice().reverse().map(d => `
+        <div class="dev-donator-item">
+          <div class="dev-donator-info">
+            <div class="dev-donator-name">${d.name || 'Аноним'}</div>
+            <div class="dev-donator-date">${d.date || '—'}${d.message ? ' · "' + d.message + '"' : ''}</div>
+          </div>
+          <div class="dev-donator-amount">${d.amount || '—'}₽</div>
+        </div>
+      `).join('');
+    }
+  }
+  
+  // Кнопка добавления доната
+  const addBtn = document.getElementById('dev-add-donation-btn');
+  if (addBtn) {
+    addBtn.onclick = () => {
+      const name = prompt('Имя донатера (или "Аноним"):');
+      if (!name) return;
+      
+      const amount = prompt('Сумма доната (в рублях):');
+      if (!amount || isNaN(amount)) {
+        showToast('❌ Неверная сумма', 'error');
+        return;
+      }
+      
+      const message = prompt('Сообщение (необязательно):') || '';
+      
+      // Показываем инструкцию
+      showToast('📝 Открой donations.json на GitHub и добавь запись', 'info');
+      
+      // Копируем JSON в буфер для удобства
+      const newDonation = {
+        name: name,
+        amount: parseInt(amount),
+        date: new Date().toISOString().split('T')[0],
+        message: message
+      };
+      
+      const jsonText = JSON.stringify(newDonation, null, 2);
+      navigator.clipboard.writeText(jsonText).then(() => {
+        showToast('✅ JSON скопирован! Вставь в donations.json', 'success');
+      });
+    };
+  }
+}
+
+// === QR И КАРТА ===
+window.showQR = function() {
+  document.getElementById('qr-modal').classList.add('open');
+};
+
+window.closeQR = function() {
+  document.getElementById('qr-modal').classList.remove('open');
+};
+
+window.copyCard = function() {
+  const cardNumber = '5599002019273822'; // ЗАМЕНИ НА СВОЙ НОМЕР
+  copyToClipboard(cardNumber);
+  closeQR();
+  showToast('💳 Номер карты скопирован!', 'success');
+};
+
+};
+
+window.copyToClipboard = async function(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('✅ Скопировано!', 'success');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('✅ Скопировано!', 'success'); }
+    catch (err) { showToast('❌ Не удалось скопировать', 'error'); }
+    document.body.removeChild(ta);
+  }
+};
+
+  // === PWA ===
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/ourhistoryOrenburg/sw.js')
         .then(reg => {
           console.log('✅ SW зарегистрирован:', reg.scope);
-          // Проверяем обновления
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                // Новая версия готова — показываем баннер
                 document.getElementById('update-banner').classList.add('show');
               }
             });
@@ -1855,7 +2538,6 @@
         .catch(err => console.log('❌ SW:', err));
     });
 
-    // Принудительное обновление по кнопке
     window.applyUpdate = function() {
       if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage('SKIP_WAITING');
