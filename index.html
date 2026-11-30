@@ -2410,10 +2410,6 @@ window.openDevMenu = function() {
 window.closeDevMenu = function() {
   document.getElementById('dev-modal').classList.remove('open');
 };
-
-async function loadDevStats() {
-  // Загружаем донаты
-  const donations = await loadDonations();
   
   // Статистика
   const totalVisits = parseInt(localStorage.getItem('totalVisits') || '0');
