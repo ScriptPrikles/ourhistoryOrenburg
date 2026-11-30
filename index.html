@@ -6,19 +6,22 @@
 <title>Альберт & Василиса</title>
 
 <!-- === PWA === -->
-<!-- ЗАМЕНИТЕ 'имя-вашего-репозитория' -->
-<link rel="manifest" href="/имя-вашего-репозитория/manifest.json">
+<link rel="manifest" href="/ourhistoryOrenburg/manifest.json">
 <meta name="theme-color" content="#3a1c4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Альберт и Василиса">
-<link rel="apple-touch-icon" href="/имя-вашего-репозитория/icons/icon-192x192.png">
+<link rel="apple-touch-icon" href="/ourhistoryOrenburg/icons/icon-192x192.png">
 
-<!-- === preconnect === -->
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://www.gstatic.com">
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+<!-- === Шрифты для книги === -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -93,8 +96,6 @@
     box-shadow: 0 24px 70px rgba(0,0,0,0.55); position: relative; z-index: 2;
   }
   .title { font-size: 13px; letter-spacing: 6px; text-transform: uppercase; opacity: 0.6; margin-bottom: 6px; }
-
-  /* === ВОЗВРАЩЁН SHIMMER === */
   .names {
     font-size: 34px; line-height: 1.2; margin-bottom: 6px;
     background: linear-gradient(90deg, #ff9ecb, #c58fff, #ff9ecb);
@@ -103,7 +104,6 @@
     background-size: 200% auto;
   }
   @keyframes shimmer { to { background-position: 200% center; } }
-
   .cities { font-size: 13px; opacity: 0.65; margin-bottom: 6px; letter-spacing: 1px; }
   .cities .arrow { color: #ff9ecb; margin: 0 8px; font-weight: bold; }
   .hometown { font-size: 11px; letter-spacing: 1px; opacity: 0.5; margin-bottom: 16px; text-transform: uppercase; }
@@ -173,6 +173,469 @@
     .card { padding: 30px 18px 26px; } .nav button { padding: 8px 12px; font-size: 12px; } .login-box { padding: 30px 20px; }
     #book { height: 500px; } .moment-grid { grid-template-columns: 1fr; }
   }
+
+  /* ============================================
+     === СТИЛИ РАЗДЕЛА "ОДНО СЕРДЦЕ НА ДВОИХ" ===
+     === КОНТРАСТНЫЙ ДИЗАЙН: СВЕТЛАЯ КНИГА ===
+     ============================================ */
+  .roman-section {
+    background: linear-gradient(135deg, #f5e6d3 0%, #ede0c8 50%, #e8d5b7 100%);
+    border-radius: 24px;
+    padding: 40px 20px 60px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), inset 0 0 100px rgba(139, 90, 43, 0.1);
+  }
+  .roman-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(ellipse at 20% 30%, rgba(184, 134, 71, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, rgba(160, 120, 60, 0.12) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .roman-header {
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 2;
+  }
+  .roman-title {
+    font-family: 'Cinzel', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: #6b4423;
+    text-shadow: 2px 2px 4px rgba(139, 90, 43, 0.3);
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #8b5a2b 0%, #d4a574 50%, #8b5a2b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .roman-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: #8b6f47;
+    letter-spacing: 2px;
+  }
+  .roman-divider {
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #b8860b, transparent);
+    margin: 20px auto;
+    position: relative;
+  }
+  .roman-divider::before {
+    content: '❦';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #f5e6d3;
+    padding: 0 15px;
+    color: #b8860b;
+    font-size: 20px;
+  }
+
+  /* 3D КНИГА */
+  .book-3d-wrapper {
+    perspective: 2500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 2;
+  }
+  .book-3d {
+    position: relative;
+    width: 900px;
+    max-width: 95vw;
+    height: 620px;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+  }
+  .book-3d:hover {
+    transform: rotateY(-2deg) rotateX(1deg);
+  }
+  .book-page {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    top: 0;
+    background: linear-gradient(135deg, #fdf6e3 0%, #f5e6c8 50%, #ede0b8 100%);
+    box-shadow: 
+      inset 0 0 60px rgba(139, 90, 43, 0.15),
+      inset -20px 0 40px rgba(0,0,0,0.08),
+      0 10px 30px rgba(0,0,0,0.3);
+    padding: 50px 45px;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+    color: #3d2817;
+  }
+  .book-page.left {
+    left: 0;
+    border-radius: 8px 0 0 8px;
+    transform-origin: right center;
+    background: linear-gradient(to right, #f5e6c8 0%, #fdf6e3 15%, #fdf6e3 100%);
+    box-shadow: 
+      inset 30px 0 50px rgba(0,0,0,0.12),
+      inset 0 0 60px rgba(139, 90, 43, 0.1),
+      -5px 10px 30px rgba(0,0,0,0.3);
+  }
+  .book-page.right {
+    right: 0;
+    border-radius: 0 8px 8px 0;
+    transform-origin: left center;
+    background: linear-gradient(to left, #f5e6c8 0%, #fdf6e3 15%, #fdf6e3 100%);
+    box-shadow: 
+      inset -30px 0 50px rgba(0,0,0,0.12),
+      inset 0 0 60px rgba(139, 90, 43, 0.1),
+      5px 10px 30px rgba(0,0,0,0.3);
+  }
+  .book-page::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(184, 134, 11, 0.3), transparent);
+  }
+  .book-page.left::before { right: 20px; }
+  .book-page.right::before { left: 20px; }
+
+  /* Виньетки в углах */
+  .corner-ornament {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .corner-ornament.tl { top: 15px; left: 15px; border-top: 2px solid #b8860b; border-left: 2px solid #b8860b; }
+  .corner-ornament.tr { top: 15px; right: 15px; border-top: 2px solid #b8860b; border-right: 2px solid #b8860b; }
+  .corner-ornament.bl { bottom: 15px; left: 15px; border-bottom: 2px solid #b8860b; border-left: 2px solid #b8860b; }
+  .corner-ornament.br { bottom: 15px; right: 15px; border-bottom: 2px solid #b8860b; border-right: 2px solid #b8860b; }
+
+  /* Типографика книги */
+  .book-chapter-number {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #b8860b;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .book-chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #5a3a1f;
+    text-align: center;
+    margin-bottom: 25px;
+    line-height: 1.2;
+    font-style: italic;
+  }
+  .book-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #3d2817;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .book-text p {
+    margin-bottom: 14px;
+    text-indent: 2em;
+  }
+  .book-text p:first-child {
+    text-indent: 0;
+  }
+  .book-text p:first-child::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 62px;
+    float: left;
+    line-height: 0.9;
+    padding: 6px 10px 0 0;
+    color: #8b5a2b;
+    font-weight: 700;
+  }
+  .book-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: #6b4423;
+    text-align: center;
+    margin: 20px 30px;
+    padding: 15px 20px;
+    border-left: 3px solid #b8860b;
+    border-right: 3px solid #b8860b;
+    background: rgba(184, 134, 11, 0.05);
+  }
+  .book-date {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #b8860b;
+    text-align: center;
+    margin: 15px 0;
+  }
+  .book-page-number {
+    position: absolute;
+    bottom: 25px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: #8b6f47;
+    letter-spacing: 2px;
+  }
+  .book-page.left .book-page-number { right: 45px; }
+  .book-page.right .book-page-number { left: 45px; }
+
+  /* ОБЛОЖКА */
+  .book-cover {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    top: 0;
+    right: 0;
+    background: 
+      linear-gradient(135deg, rgba(107, 68, 35, 0.95), rgba(80, 50, 25, 0.98)),
+      radial-gradient(circle at 30% 20%, rgba(184, 134, 11, 0.3), transparent 50%);
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: 
+      inset -30px 0 50px rgba(0,0,0,0.4),
+      5px 10px 30px rgba(0,0,0,0.5);
+    transform-origin: left center;
+    transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+    z-index: 10;
+    border: 1px solid rgba(184, 134, 11, 0.3);
+  }
+  .book-cover.open {
+    transform: rotateY(-180deg);
+  }
+  .book-cover::before {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 2px solid rgba(184, 134, 11, 0.4);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .book-cover::after {
+    content: '';
+    position: absolute;
+    inset: 28px;
+    border: 1px solid rgba(184, 134, 11, 0.2);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .cover-ornament-top, .cover-ornament-bottom {
+    font-size: 40px;
+    color: #d4a574;
+    margin: 15px 0;
+    text-shadow: 0 0 20px rgba(212, 165, 116, 0.5);
+  }
+  .cover-title {
+    font-family: 'Cinzel', serif;
+    font-size: 38px;
+    font-weight: 700;
+    color: #d4a574;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5), 0 0 30px rgba(212, 165, 116, 0.3);
+    letter-spacing: 4px;
+    line-height: 1.2;
+    margin: 20px 0;
+  }
+  .cover-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: #e8c9a0;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+  }
+  .cover-author {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: #d4a574;
+    text-transform: uppercase;
+    margin-top: 40px;
+  }
+  .cover-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    color: #b8860b;
+    letter-spacing: 3px;
+    margin-top: 10px;
+  }
+  .cover-cherry {
+    font-size: 60px;
+    margin: 20px 0;
+    filter: drop-shadow(0 0 20px rgba(255, 100, 150, 0.5));
+    animation: cherryGlow 3s ease-in-out infinite;
+  }
+  @keyframes cherryGlow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 100, 150, 0.5)); }
+    50% { filter: drop-shadow(0 0 35px rgba(255, 150, 180, 0.8)); }
+  }
+
+  /* КОРЕШОК КНИГИ */
+  .book-spine {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 30px;
+    height: 100%;
+    transform: translateX(-50%);
+    background: linear-gradient(to right, 
+      rgba(60, 35, 15, 0.9), 
+      rgba(80, 50, 25, 0.95) 50%, 
+      rgba(60, 35, 15, 0.9));
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    z-index: 5;
+  }
+  .book-spine::before {
+    content: '';
+    position: absolute;
+    top: 10%;
+    bottom: 10%;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(184, 134, 11, 0.5), transparent);
+  }
+
+  /* УПРАВЛЕНИЕ КНИГОЙ */
+  .book-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-top: 30px;
+    position: relative;
+    z-index: 2;
+  }
+  .book-nav-btn {
+    background: linear-gradient(135deg, #8b5a2b, #6b4423);
+    color: #fdf6e3;
+    border: 2px solid #b8860b;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(139, 90, 43, 0.4);
+  }
+  .book-nav-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #a0682f, #8b5a2b);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(139, 90, 43, 0.6);
+  }
+  .book-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .book-progress {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: #6b4423;
+    letter-spacing: 2px;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  /* ЛЕПЕСТКИ ВИШНИ */
+  .petal {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle at 30% 30%, #ffb3d9, #ff6b9d);
+    border-radius: 150% 0 150% 0;
+    opacity: 0.7;
+    pointer-events: none;
+    animation: petalFall linear forwards;
+    filter: blur(0.3px);
+  }
+  @keyframes petalFall {
+    0% {
+      transform: translateY(-100px) rotate(0deg) translateX(0);
+      opacity: 0;
+    }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.6; }
+    100% {
+      transform: translateY(700px) rotate(720deg) translateX(100px);
+      opacity: 0;
+    }
+  }
+
+  /* АДАПТИВНОСТЬ КНИГИ */
+  @media (max-width: 900px) {
+    .book-3d {
+      height: 500px;
+    }
+    .book-page {
+      padding: 35px 30px;
+    }
+    .book-text {
+      font-size: 15px;
+    }
+    .book-chapter-title {
+      font-size: 22px;
+    }
+    .cover-title {
+      font-size: 28px;
+    }
+  }
+  @media (max-width: 600px) {
+    .roman-section {
+      padding: 30px 10px 50px;
+    }
+    .roman-title {
+      font-size: 28px;
+    }
+    .book-3d-wrapper {
+      padding: 20px 5px;
+    }
+    .book-3d {
+      height: 420px;
+    }
+    .book-page {
+      padding: 25px 20px;
+    }
+    .book-text {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .book-text p:first-child::first-letter {
+      font-size: 42px;
+    }
+    .book-chapter-title {
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    .cover-title {
+      font-size: 22px;
+    }
+    .cover-subtitle {
+      font-size: 13px;
+    }
+    .book-nav-btn {
+      padding: 10px 18px;
+      font-size: 11px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -194,6 +657,7 @@
     <button data-page="messages" id="nav-messages">Признания</button>
     <button data-page="quiz">Викторина</button>
     <button data-page="book">Книга 📖</button>
+    <button data-page="roman">Роман 📕</button>
     <button data-page="results" id="nav-results" class="hidden">Результаты 🏆</button>
     <button data-page="plans">Планы</button>
     <button data-page="moments">Моменты</button>
@@ -281,6 +745,54 @@
         </div>
       </div>
       <div class="signature">248 страниц любви</div>
+    </div>
+  </section>
+
+  <!-- === НОВЫЙ РАЗДЕЛ: ОДНО СЕРДЦЕ НА ДВОИХ === -->
+  <section class="page" id="page-roman">
+    <div class="roman-section">
+      <div class="roman-header">
+        <div class="roman-title">Одно сердце на двоих</div>
+        <div class="roman-subtitle">Роман об Альберте и Василисе</div>
+        <div class="roman-divider"></div>
+      </div>
+
+      <div class="book-3d-wrapper" id="roman-book-wrapper">
+        <div class="book-3d" id="roman-book">
+          <div class="book-spine"></div>
+          <div class="book-page left" id="roman-page-left">
+            <div class="corner-ornament tl"></div>
+            <div class="corner-ornament tr"></div>
+            <div class="corner-ornament bl"></div>
+            <div class="corner-ornament br"></div>
+            <div id="roman-left-content"></div>
+            <div class="book-page-number" id="roman-left-page"></div>
+          </div>
+          <div class="book-page right" id="roman-page-right">
+            <div class="corner-ornament tl"></div>
+            <div class="corner-ornament tr"></div>
+            <div class="corner-ornament bl"></div>
+            <div class="corner-ornament br"></div>
+            <div id="roman-right-content"></div>
+            <div class="book-page-number" id="roman-right-page"></div>
+          </div>
+          <div class="book-cover" id="roman-cover">
+            <div class="cover-ornament-top">❦</div>
+            <div class="cover-cherry">🍒</div>
+            <div class="cover-title">Вишнёвый сад<br>на двоих</div>
+            <div class="cover-subtitle">Роман об Альберте и Василисе</div>
+            <div class="cover-ornament-bottom">❦</div>
+            <div class="cover-author">Василиса</div>
+            <div class="cover-date">14 июля 2023 — ∞</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="book-nav">
+        <button class="book-nav-btn" id="roman-prev" onclick="romanPrev()">◦ НАЗАД ◦</button>
+        <div class="book-progress" id="roman-progress">ОБЛОЖКА</div>
+        <button class="book-nav-btn" id="roman-next" onclick="romanNext()">ДАЛЕЕ ◦</button>
+      </div>
     </div>
   </section>
 
@@ -545,8 +1057,6 @@
     document.getElementById('minutes').textContent = Math.floor((totalSec % 3600) / 60);
     document.getElementById('seconds').textContent = totalSec % 60;
   }
-
-  // === ТАЙМЕР: обновление каждую секунду ===
   setInterval(updateCounter, 1000);
 
   document.querySelectorAll('.nav button[data-page]').forEach(btn => {
@@ -557,6 +1067,7 @@
       document.getElementById('page-' + btn.dataset.page).classList.add('active');
       if (btn.dataset.page === 'results') loadResults();
       if (btn.dataset.page === 'book' && !pageFlipInstance) initBook();
+      if (btn.dataset.page === 'roman') initRomanBook();
       if (btn.dataset.page === 'plans') loadPlans();
       if (btn.dataset.page === 'moments') loadMoments();
     });
@@ -810,9 +1321,297 @@
     }
   };
 
+  // ==========================================
+  // === РАЗДЕЛ "ОДНО СЕРДЦЕ НА ДВОИХ" ===
+  // === 3D КНИГА С РОМАНОМ ===
+  // ==========================================
+  const romanContent = [
+    // 0: Посвящение (левая) + Пролог начало (правая)
+    {
+      left: {
+        type: 'dedication',
+        title: 'Посвящение',
+        text: 'Приветствуем вас!<br><br>Если вы читаете эти строки, значит, ваш близкий человек решился на неожиданный шаг, посвятив вам собственную книгу.<br><br>Этот труд посвящён вам, Альберт.<br><br>Василиса вложила в эту книгу своё сердце, время и душу, тщательно отбирая каждое слово, чтобы передать всю глубину своих чувств к вам.<br><br>Эта книга — это больше, чем просто набор слов. В ней вы найдёте эпизоды смеха, радости, испытаний и побед, сплетённые воедино, как вечное напоминание о любви, которая не знает границ.<br><br><i>С любовью,<br>Comabooks Publishing House</i>'
+      },
+      right: {
+        type: 'chapter',
+        number: 'Пролог',
+        title: 'Дерево, которое помнит всё',
+        text: '<p>Между двумя домами в маленьком Соль-Илецке есть узкий проход, куда редко заходят люди. Там, в тени заборов, растёт небольшая вишня — не самая высокая, не самая красивая, но единственная в своём роде. Она видела всё.</p><p>Она видела, как две жизни, шедшие параллельно долгие годы, вдруг пересеклись под её ветвями. Как два подростка, даже не подозревавшие о существовании друг друга, научились дышать в унисон. Как мальчик, стеснительный и добрый, впервые взял за руку девочку, которая казалась ему хрупкой, как фарфоровая чашка. Как девочка, вредная и упрямая, впервые позволила кому-то быть рядом без масок.</p><p>Она видела слёзы. Видела смех до коликов. Видела, как они уходили вместе под её шелестящей кроной и возвращались поодиночке, с улыбками, которые невозможно было спрятать от мира.</p><p>И когда её ветви зацвели в очередной раз, она уже знала: эти двое — её дети. Две вишенки на одном черенке.</p>'
+      }
+    },
+    // 1: Глава 1
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава первая',
+        title: 'Невидимые нити',
+        text: '<p>Бог — великий архитектор. Он не торопится. Он строит мосты задолго до того, как путники узнают имена друг друга.</p><p>Альберт и Василиса жили в домах, стоящих почти напротив. Они ходили в одну школу — школу №5, где коридоры помнят тысячи шагов. Они проходили мимо друг друга сотни, может быть, тысячи раз. Может быть, однажды столкнулись плечом у раздевалки. Может быть, однажды их взгляды встретились на секунду — и тут же разошлись, как два поезда на разных путях.</p><p>Ничего. Ни искры. Ни намёка.</p><p>Потому что время ещё не пришло.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Альберт жил своей жизнью. Василиса — своей. Между ними стояла невидимая стена, которую не пробить ни одному взгляду. Но где-то в ткани мироздания уже были протянуты нити — тонкие, серебряные, невидимые глазу. Они ждали.</p><p>Первой нитью стала семья. Двоюродный брат Альберта женился на старшей сестре Василисы. Так их фамилии оказались в одной строке семейного альбома, хотя сами они об этом даже не подозревали. Родственники. Почти соседи. Почти друзья. Почти — но не совсем.</p><p>Василисе было четырнадцать. Она была юной, наивной, глупой — по её собственным словам. Она прогуливала школу с подругой, смеялась громко, носилась по улицам, как ветер. Она ещё не знала, что такое настоящая любовь, и даже не догадывалась, что где-то рядом, в доме напротив, уже живёт человек, который однажды станет для неё всем.</p><p>Альберт был старше. Он выглядел добрым и, по её словам, мило стеснительным. Он не искал её. Он просто жил.</p><p>И вот однажды — 18 апреля 2023 года — Василиса с подругой прогуливала школу. Скука. Телефон. И вдруг — мысль: а почему бы не написать ему? Тому самому «почти родственнику», с которым они почти не пересекались.</p><p>Она написала. Он ответил.</p><p>И где-то в этот момент, в обыкновенный весенний день, в обыкновенной переписке между двумя подростками, первая серебряная нить натянулась и зазвенела, как струна.</p>'
+      }
+    },
+    // 2: Глава 2
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава вторая',
+        title: 'Вишнёвое дерево',
+        text: '<p>У них не было классического первого свидания. Не было красивого приглашения, не было ресторана, не было букета. У Василисы были строгие родители, которые почти не выпускали её на улицу. У Альберта было терпение.</p><p>Они ловили минуты.</p><p>Перед школой. После школы. В те редкие часы, когда родители уезжали на рыбалку или засыпали раньше обычного. Василиса сбегала из дома, когда все спали, и шла туда, где её уже ждали.</p><p>Их тайным местом стал проход между домами. Узкая тропинка, по которой почти никто не ходил. И там, в самом центре этого маленького мира, росло вишнёвое дерево.</p><p>Оно стало свидетелем всего.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Первых неловких улыбок. Первых касаний руками, когда они оба делали вид, что это случайно. Первых признаний, сказанных шёпотом, чтобы не разбудить соседей. Первых поцелуев — робких, как первый снег.</p><p>Они всерьёз думали, что им нельзя быть вместе, потому что они родственники. Никакой кровной связи между ними не было — просто брат и сестра, поженившиеся в их семьях. Но они были молоды, и это заблуждение стало одной из первых смешных страниц их истории.</p><p>Василиса не старалась произвести хорошее впечатление. Наоборот — она втягивала его в авантюры, была вредной, упрямой, наглой. Никаких масок. Никакого притворства. Она была собой — и он принимал её такой.</p><p>А он… он смотрел на неё с той самой теплотой и защитой, с какой старший брат оберегает младшую сестру. Его мягкость заставляла её чувствовать себя в полной безопасности. И это было самое странное и самое прекрасное чувство в её четырнадцать лет.</p><p>Они гуляли под вишней. Они сидели под вишней. Они прощались под вишней. Каждая их встреча начиналась и заканчивалась под её ветвями.</p><p>Дерево росло. Они росли. И что-то между ними тоже росло — медленно, как корни, но неудержимо.</p>'
+      }
+    },
+    // 3: Глава 3
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава третья',
+        title: 'Ночь, когда исчез весь мир',
+        date: '12 июля 2023',
+        text: '<p>Они планировали пойти гулять втроём — с подругой Василисы. Они дошли до её дома. Но подруга не вышла.</p><p>И они остались одни.</p><p>Лавочек поблизости не нашлось. И они устроились на автобусной остановке недалеко от дома. Было уже поздно. Потом — очень поздно. Потом — около четырёх утра.</p><p>На улицах не было ни души. Казалось, все люди на Земле исчезли, и остались только они двое. Дул тёплый ночной ветерок. Воздух был невероятно чистым. Атмосфера — убаюкивающей.</p><p>Они говорили часами. И казалось, что темы никогда не закончатся. О школе. О жизни. О будущем. О том, чего они боятся. О том, о чём мечтают. О всём.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Они жутко хотели спать. Но при этом было так хорошо вдвоём, что не хотелось расходиться. Ни на секунду. Ни на мгновение.</p><p>И тогда Василиса положила голову ему на колени.</p><p>А он бережно и нежно перебирал её волосы.</p><div class="book-quote">Меня окутало такое спокойствие, будто мы оказались в раю.</div><p>Именно тогда она поняла, что влюблена.</p><p>Не в тот момент, когда он впервые взял её за руку. Не в тот момент, когда они впервые поцеловались под вишней. А именно тогда — когда её голова лежала на его коленях, а его пальцы перебирали её волосы, и весь мир исчез, и остались только они, и ночной ветер, и тишина, и это невозможное чувство дома в человеке, который ещё даже не был её человеком.</p><p>Она заснула. Или почти заснула. Он не шевелился, чтобы не разбудить. Он просто сидел и смотрел на неё, и перебирал её волосы, и понимал — хотя ещё не знал, что понимает, — что эта девочка теперь навсегда.</p>'
+      }
+    },
+    // 4: Глава 4
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава четвёртая',
+        title: 'Розыгрыш, который стал правдой',
+        text: '<p>Наутро после той ночи они решили разыграть подругу, которая не пошла с ними гулять. Василиса сделала скриншот, где Альберт признаётся ей в чувствах и предлагает встречаться. Они отправили его подруге. Посмеялись. Посмотрели на её реакцию.</p><p>А потом Альберт написал:</p><div class="book-quote">«Я не шутил. Я правда в тебя влюблён».</div><p>И всё.</p><p>Никаких красивых слов. Никаких долгих признаний. Просто — правда, сказанная между строк шутки.</p><p>Они начали встречаться. 14 июля 2023 года.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Первый подарок, который она сделала ему, — открытка. Без повода. С рисунками и строчками из песни Артура Пирожкова.</p><p>Первый подарок, который он сделал ей, — красные розы с милой запиской о любви.</p><p>Они были детьми. Им было четырнадцать и немного больше. Они ещё не знали, что такое настоящая жизнь. Но они уже знали, что такое настоящая любовь.</p><div class="book-date">07.08.2023</div><div class="book-quote">«И сквозь долгие года и проблемы на нулю, я всё буду напевать, как тебя люблю».</div>'
+      }
+    },
+    // 5: Глава 5
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава пятая',
+        title: 'Булочка с маком и диванчик',
+        text: '<p>Они росли вместе.</p><p>Василисе было четырнадцать, когда всё началось. Сейчас ей семнадцать. За эти три года она выросла — и её мышление, и взгляды на мир, и поведение изменились полностью. И в этом, по её словам, его огромная заслуга.</p><p>Он стал её главным ориентиром. Он многому её научил — мягко объясняя, как устроен этот мир, что правильно, а что нет. Он оберегал её от её вечных загонов. Он делал её жизнь комфортной. Он радовал её каждый день.</p><p>А она… она называла его самыми странными словами.</p><p>В её арсенале прозвищ для него могло быть всё что угодно: от «самого вкусного пирога» и «кабана» до «дивана». Она могла назвать его абсолютно любым словом. Он был её зайкой, её малышом, её булочкой с маком. А он называл её малышом и принцессой.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Они ссорились. Она обижалась на пустяк, и ему приходилось долго разбираться, что именно пошло не так. Они мирились. Если они были рядом — лучший способ извиниться был просто молча обнять друг друга. Если они были далеко — извиниться и сделать какой-то приятный сюрприз.</p><p>Они смеялись. Он уснул у неё дома. Она проснулась посреди ночи и в полусне словила дикую панику, что мама её отругает. Её сонный мозг не придумал ничего лучше, кроме как выдать ему эпичное: <i>«Иди нафиг отсюда!»</i> — после чего она мгновенно провалилась обратно в сон.</p><p>Он решил устроить показательные сборы, надеясь, что она проснётся, раскается и начнёт его жалеть.</p><p>Но она так и не проснулась.</p><p>В итоге ему ничего не оставалось, кроме как уйти с глубокой обидой в неизвестном направлении.</p><p>Они смеялись над этим потом. Они смеялись над многим. Юмор был большим языком их любви.</p>'
+      }
+    },
+    // 6: Глава 6
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава шестая',
+        title: '1700 километров',
+        text: '<p>Летом 2025 года его забрали в армию. В сентябре он подписал контракт на службу в части.</p><p>Мирный. Оренбург. 1700 километров.</p><p>Расстояние стало их главным испытанием. За весь год ему удалось приехать всего два раза. Они не могли быть рядом, когда этого хочется. Не могли просто обнять друг друга. Не могли взять за руку.</p><p>Они жили от отпуска до отпуска.</p><p>Но их чувства не угасли.</p><div class="book-quote">«Любить человека на расстоянии — значит любить не глазами, а сердцем».</div>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Они научились находить компромиссы в ссорах. Они научились всегда искать решение вместе. Они научились выражать любовь словами и подарками, когда не могли выразить её прикосновениями.</p><p>Она думала о нём всегда и везде. Утром он был первой мыслью, когда она просыпалась. Вечером — последней, когда засыпала. Музыка или смешное видео в Инстаграме сразу напоминали ей о нём. Даже когда она была занята в колледже или домашними делами, его образ тихо жил где-то на заднем плане и время от времени вырывался наружу.</p><p>Она ловила себя на том, что планировала день так, как будто он рядом. Представляла, как он отреагирует на новости или шутку. Думать о нём стало частью её жизни.</p><p>А он… он сохранял спокойствие. Что бы ни случилось. В любой плохой ситуации, когда казалось, что всё идёт не так, он сохранял ясность ума и способность выкрутиться, найти решение и всё исправить. Он не тратил время на жалобы — он просто находил способ.</p><p>Она восхищалась этим больше всего.</p>'
+      }
+    },
+    // 7: Глава 7
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава седьмая',
+        title: 'Калитка',
+        date: '17 июля 2024',
+        text: '<p>Он должен был приехать в отпуск. Но вернулся на несколько дней раньше.</p><p>Она ничего не подозревала. Спокойно мыла посуду. И тут написал его брат — чтобы она вышла забрать что-то у него.</p><p>Вид у неё был домашний. Поэтому она отправила племянницу.</p><p>Племянница несколько раз бегала туда-обратно со словами, что там никого нет.</p><p>Мама заговорщически улыбнулась и сказала: <i>«Да иди уже сама выходи».</i></p><p>Она начала думать, что что-то не так. Но при этом не верила в то, что он смог бы приехать.</p><p>Она открыла калитку. Сделала шаг.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>И в ту же секунду её схватили в объятия самые родные руки.</p><p>От неожиданности она сначала вообще ничего не поняла. Начала его бить. Говорить, что он дурак и нельзя так пугать.</p><p>А когда начала осознавать всю ситуацию — их объятия стали самыми крепкими и долгожданными.</p><p>Его приезд для неё стал самым лучшим подарком.</p><div class="book-quote">«В мире бесконечное количество мест, но самое любимое — рядом с тобой».</div><div class="book-date">17.07.2024</div>'
+      }
+    },
+    // 8: Глава 8
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава восьмая',
+        title: 'Вишнёвое письмо',
+        text: '<p>Если бы ей пришлось переложить свою любовь на бумагу, она бы не искала громких слов. Она бы просто написала, что он стал её домом.</p><div class="book-quote">«Мы встретились, когда я была совсем хрупкой и юной. За эти три года ты раскрасил мою жизнь самыми тёплыми красками.<br><br>Моё чувство к тебе — это не вспышка, которая гаснет. Это ровный, согревающий свет, который горит внутри меня каждую секунду. Даже когда я молчу. Когда смеюсь над твоей милой неловкостью. Когда засыпаю на твоём плече.<br><br>Спасибо за то, что ты есть. За эти три года. За твою бесконечную нежность.<br><br>Я очень люблю тебя, заяц. И эта любовь взрослеет вместе со мной, становясь только глубже с каждым днём».</div>'
+      },
+      right: {
+        type: 'chapter',
+        number: 'Глава девятая',
+        title: 'Секрет, который она хранила',
+        text: '<p>Её маленький секрет был в том, что она любила его гораздо сильнее, чем умела показывать.</p><p>Ему иногда казалось, что она не ценит его поступки. Но на самом деле каждое его нежное слово грело ей душу неделями. Она всегда прислушивалась к нему. В целом его мнение для неё было решающим — даже если она об этом не говорила.</p><p>А когда он делал что-то нелепое и смущался, она смеялась вовсе не над ним. Она смеялась от счастья. Потому что в такие моменты он казался ей самым милым и родным человеком на свете.</p><p>Всё, что он делал для неё, было бесценно.</p><div class="book-quote">«Теперь ты знаешь, что мой смех = нежность».</div><div class="book-date">21.12.2025</div>'
+      }
+    },
+    // 9: Глава 10
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава десятая',
+        title: 'Страна Вишневия',
+        text: '<p>Если бы у них была своя страна, она называлась бы Вишневия.</p><p>Там всегда пахло бы летом, тёплым ветром и спелыми ягодами. Это было бы место, где время замирает, а под ветвями деревьев можно спрятаться от любых жизненных проблем.</p><p>Цвета страны — бордовый, зелёный, голубой. Природа — земля, покрытая мягким мхом, по которому так приятно ходить уставшими ногами. Тёплая утренняя роса с ароматом спелой вишни. Вечный вечер или ночь, чтобы смотреть на звёзды и луну.</p><p>Главные жители — большие преданные собаки, готовые в любой момент закрыть от любой беды. Смешные сонные панды. Котята, которые любят вкусно покушать и поиграть.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Их дом мечты стоял бы на берегу тихого, небольшого озера вдали от всех. Главной деталью дома стали бы огромные панорамные окна, из которых открывался бы вид на озеро и природу. Внутри — отдельная комната с домашним кинотеатром. А ночью они бы поднимались на террасу на крыше. Там, под звуки воды из озера и шелест деревьев, они бы кутались в один плед и смотрели на звёздное небо.</p><p><b>Правила дома:</b></p><p>1. Готовить ужин, убираться, мечтать и строить планы — вместе.</p><p>2. Помогать без просьб, поддерживать без упреков.</p><p>3. Помнить, что мы семья, а не враги.</p><p>4. Самое важное — не потерять романтику.</p>'
+      }
+    },
+    // 10: Глава 11 + 12
+    {
+      left: {
+        type: 'chapter',
+        number: 'Глава одиннадцатая',
+        title: 'Золотое правило',
+        text: '<p>Они давно исключили мысль о том, что может произойти что-то, способное разрушить их отношения.</p><p>Поэтому каждая их ссора — это не угроза отношениям, а просто временное разногласие, которое они обязательно решат. Они даже не рассматривают вариант расставания. Они знают: что бы ни случилось, они помирятся.</p><div class="book-quote">«С тобой даже молчать интереснее, чем разговаривать с другими».</div><div class="book-date">21.06.2024</div>'
+      },
+      right: {
+        type: 'chapter',
+        number: 'Глава двенадцатая',
+        title: 'Письмо в космос',
+        text: '<p>Если бы они могли отправить совместное послание в космос, они бы объяснили вселенной концепт любви так:</p><div class="book-quote">«Любовь — это когда посреди холодной пустоты космоса расцветает вишнёвый сад.<br><br>Отношения — это хрупкий, но при этом сильный союз двух людей, которые берегут этот сад вопреки любым расстояниям и испытаниям.<br><br>Это знание того, что, как бы далеко мы ни были друг от друга сейчас, мы обязательно встретимся под нашей вишней».</div>'
+      }
+    },
+    // 11: Эпилог
+    {
+      left: {
+        type: 'chapter',
+        number: 'Эпилог',
+        title: 'Всё, что она хотела сказать',
+        text: '<p>Время, которое она прожила с ним, — это самый лучший период в её жизни.</p><p>Её любовь к нему безгранична. Ей не хватит всех слов мира, чтобы описать, как сильно она его любит. За это время он стал для неё самым родным человеком.</p><p>Она любит в нём всё: каждый сантиметр его тела, его голос, смех и его прекрасную душу. Она любит его за то, что он настоящий. Каждый его поступок, каждое слово и подарок навсегда остались в её памяти.</p><p>Что бы ни случилось, она всегда будет на его стороне. Она готова быть с ним и в горе, и в радости, слушать его каждый день и помогать решать любые трудности. Она хочет быть его домом — местом, куда он всегда захочет и сможет вернуться, когда ему весело или грустно.</p>'
+      },
+      right: {
+        type: 'text',
+        text: '<p>Она верила и будет верить в него до конца своих дней.</p><p>Спасибо ему за то, что стал её щитом, оберегающим от всех проблем, и человеком, который дарит ей горы счастья.</p><p>Его любовь — это всё, что у неё есть.</p><p>Она хочет, чтобы их история никогда не заканчивалась.</p><p>И если бы ей пришлось выбирать снова — в каждой своей следующей жизни она бы, не задумываясь, выбрала его.</p><div class="book-divider" style="text-align:center;margin:30px 0;color:#b8860b;font-size:24px;">❦</div><p style="text-align:center;font-style:italic;color:#8b5a2b;">Соль-Илецк. Вишнёвое дерево. Два дома напротив.<br>Две жизни, ставшие одной.<br><br>14 июля 2023 — и дальше, в бесконечность.<br><br><b>~1700 км. Одно сердце на двоих.</b></p>'
+      }
+    }
+  ];
+
+  let romanSpread = 0; // 0 = обложка закрыта, 1..N = развороты
+  const totalSpreads = romanContent.length;
+  let petalsInterval = null;
+
+  function renderRomanSpread() {
+    const leftContent = document.getElementById('roman-left-content');
+    const rightContent = document.getElementById('roman-right-content');
+    const leftPage = document.getElementById('roman-left-page');
+    const rightPage = document.getElementById('roman-right-page');
+    const progress = document.getElementById('roman-progress');
+    const prevBtn = document.getElementById('roman-prev');
+    const nextBtn = document.getElementById('roman-next');
+    const cover = document.getElementById('roman-cover');
+
+    if (romanSpread === 0) {
+      // Обложка закрыта
+      leftContent.innerHTML = '';
+      rightContent.innerHTML = '';
+      leftPage.textContent = '';
+      rightPage.textContent = '';
+      cover.classList.remove('open');
+      progress.textContent = 'ОБЛОЖКА';
+      prevBtn.disabled = true;
+      nextBtn.disabled = false;
+      return;
+    }
+
+    cover.classList.add('open');
+    const spread = romanContent[romanSpread - 1];
+    const pageNum = (romanSpread - 1) * 2 + 1;
+
+    // Левая страница
+    if (spread.left.type === 'dedication') {
+      leftContent.innerHTML = `
+        <div class="book-chapter-title" style="margin-top:40px;">${spread.left.title}</div>
+        <div class="book-text" style="font-size:16px;line-height:1.8;text-align:center;">${spread.left.text}</div>
+      `;
+    } else if (spread.left.type === 'chapter') {
+      leftContent.innerHTML = `
+        <div class="book-chapter-number">${spread.left.number}</div>
+        <div class="book-chapter-title">${spread.left.title}</div>
+        ${spread.left.date ? `<div class="book-date">${spread.left.date}</div>` : ''}
+        <div class="book-text">${spread.left.text}</div>
+      `;
+    } else {
+      leftContent.innerHTML = `<div class="book-text">${spread.left.text}</div>`;
+    }
+    leftPage.textContent = pageNum;
+
+    // Правая страница
+    if (spread.right.type === 'chapter') {
+      rightContent.innerHTML = `
+        <div class="book-chapter-number">${spread.right.number}</div>
+        <div class="book-chapter-title">${spread.right.title}</div>
+        ${spread.right.date ? `<div class="book-date">${spread.right.date}</div>` : ''}
+        <div class="book-text">${spread.right.text}</div>
+      `;
+    } else {
+      rightContent.innerHTML = `<div class="book-text">${spread.right.text}</div>`;
+    }
+    rightPage.textContent = pageNum + 1;
+
+    progress.textContent = `${romanSpread} / ${totalSpreads}`;
+    prevBtn.disabled = romanSpread === 0;
+    nextBtn.disabled = romanSpread === totalSpreads;
+  }
+
+  window.romanNext = function() {
+    if (romanSpread < totalSpreads) {
+      romanSpread++;
+      renderRomanSpread();
+      spawnPetalsBurst();
+    }
+  };
+
+  window.romanPrev = function() {
+    if (romanSpread > 0) {
+      romanSpread--;
+      renderRomanSpread();
+    }
+  };
+
+  function spawnPetalsBurst() {
+    const wrapper = document.getElementById('roman-book-wrapper');
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.style.left = (10 + Math.random() * 80) + '%';
+        petal.style.top = '-20px';
+        petal.style.animationDuration = (4 + Math.random() * 4) + 's';
+        petal.style.width = (8 + Math.random() * 8) + 'px';
+        petal.style.height = petal.style.width;
+        wrapper.appendChild(petal);
+        setTimeout(() => petal.remove(), 8000);
+      }, i * 100);
+    }
+  }
+
+  function initRomanBook() {
+    renderRomanSpread();
+    if (!petalsInterval) {
+      petalsInterval = setInterval(() => {
+        const wrapper = document.getElementById('roman-book-wrapper');
+        if (!wrapper) return;
+        const page = document.getElementById('page-roman');
+        if (!page.classList.contains('active')) return;
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.top = '-20px';
+        petal.style.animationDuration = (5 + Math.random() * 5) + 's';
+        wrapper.appendChild(petal);
+        setTimeout(() => petal.remove(), 10000);
+      }, 800);
+    }
+  }
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/имя-вашего-репозитория/sw.js')
+      navigator.serviceWorker.register('/ourhistoryOrenburg/sw.js')
         .then(reg => console.log('✅ SW:', reg.scope))
         .catch(err => console.log('❌ SW:', err));
     });
