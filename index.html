@@ -11,20 +11,365 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip/dist/css/page-flip.browser.css">
 <style>
-/* ВСТАВЬ СЮДА ВСЕ СВОИ CSS СТИЛИ ИЗ ТВОЕГО ФАЙЛА */
-/* Я их не менял, они отличные, просто скопируй блок <style> из своего файла сюда */
-/* Для экономии места в этом ответе я их пропускаю, но в твоем файле они должны быть! */
+:root {
+  --bg-primary: radial-gradient(circle at 20% 15%, #3a1c4a, #150a1f 65%), radial-gradient(circle at 85% 85%, #1c2a4a, transparent 50%);
+  --text-primary: #f5e9f7;
+  --text-muted: #aaa;
+  --accent-pink: #ff9ecb;
+  --accent-purple: #c58fff;
+  --accent-blue: #8fd3ff;
+  --card-bg: rgba(255,255,255,0.06);
+  --card-border: rgba(255,255,255,0.18);
+  --nav-bg: rgba(255,255,255,0.05);
+  --nav-border: rgba(255,255,255,0.12);
+  --input-bg: rgba(0,0,0,0.3);
+  --input-border: rgba(255,255,255,0.2);
+  --modal-bg: rgba(15, 10, 25, 0.95);
+  --gradient-btn: linear-gradient(135deg, #b03a6a, #7a2a8a);
+  --gradient-btn-alt: linear-gradient(135deg, #2a4a7a, #5a2a8a);
+  --current-font-size: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+[data-theme="light"] {
+  --bg-primary: radial-gradient(circle at 20% 15%, #ffe4f0, #f5e6d3 65%), radial-gradient(circle at 85% 85%, #e0d0ff, transparent 50%);
+  --text-primary: #3d2817;
+  --text-muted: #6b4423;
+  --accent-pink: #b03a6a;
+  --accent-purple: #7a2a8a;
+  --card-bg: rgba(255,255,255,0.6);
+  --card-border: rgba(139, 90, 43, 0.25);
+  --nav-bg: rgba(255,255,255,0.5);
+  --nav-border: rgba(139, 90, 43, 0.2);
+  --input-bg: rgba(255,255,255,0.7);
+  --input-border: rgba(139, 90, 43, 0.3);
+  --modal-bg: rgba(245, 230, 211, 0.95);
+}
+[data-font="small"] { --current-font-size: 13px; }
+[data-font="medium"] { --current-font-size: 16px; }
+[data-font="large"] { --current-font-size: 18px; }
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { min-height: 100vh; background: var(--bg-primary); font-family: 'Georgia', serif; color: var(--text-primary); overflow-x: hidden; padding: calc(20px + var(--safe-top)) 16px calc(40px + var(--safe-bottom)); position: relative; font-size: var(--current-font-size); transition: 0.4s ease; }
+.hidden { display: none !important; }
+.login-overlay { position: fixed; inset: 0; z-index: 10000; background: var(--modal-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+.login-box { background: var(--card-bg); border: 1px solid var(--card-border); padding: 40px 30px; border-radius: 24px; text-align: center; max-width: 400px; width: 100%; }
+.login-box h2 { font-size: 24px; margin-bottom: 20px; font-weight: normal; }
+.login-box input { width: 100%; padding: 14px; margin-bottom: 14px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 16px; }
+.login-box input:focus { outline: none; border-color: var(--accent-pink); }
+.login-btn { width: 100%; padding: 15px; margin-top: 10px; background: var(--gradient-btn); border: none; border-radius: 12px; color: #fff; font-size: 16px; cursor: pointer; transition: 0.2s; }
+.login-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+.login-btn.guest { background: transparent; border: 1px solid var(--input-border); color: var(--text-muted); margin-top: 15px; }
+.error-msg { color: #ff6b6b; font-size: 13px; margin-top: 10px; min-height: 18px; }
+.nav { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; background: var(--nav-bg); border: 1px solid var(--nav-border); border-radius: 50px; padding: 6px; backdrop-filter: blur(10px); position: relative; z-index: 100; align-items: center; }
+.nav button { padding: 10px 18px; font-size: 13px; color: var(--text-primary); background: transparent; border: none; border-radius: 50px; cursor: pointer; transition: 0.25s; }
+.nav button:hover { background: var(--card-bg); }
+.nav button.active { background: var(--gradient-btn); box-shadow: 0 6px 18px rgba(176,58,106,0.4); color: #fff; }
+.account-wrapper { position: relative; margin-left: auto; }
+.account-btn { display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 50px; color: var(--text-primary); font-size: 13px; cursor: pointer; }
+.account-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--gradient-btn); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; }
+.account-avatar.guest { background: linear-gradient(135deg, #666, #999); }
+.account-dropdown { position: absolute; top: calc(100% + 10px); right: 0; min-width: 240px; background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); backdrop-filter: blur(20px); opacity: 0; transform: translateY(-10px); pointer-events: none; transition: 0.25s; z-index: 100; }
+.account-wrapper.open .account-dropdown { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.dropdown-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: transparent; border: none; border-radius: 10px; color: var(--text-primary); font-size: 14px; cursor: pointer; text-align: left; }
+.dropdown-item:hover { background: var(--card-bg); }
+.dropdown-item.danger { color: #ff6b6b; }
+.dropdown-divider { height: 1px; background: var(--card-border); margin: 6px 10px; }
+.settings-modal, .dev-modal, .welcome-modal, .guest-intro-modal { position: fixed; inset: 0; z-index: 11000; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: 0.3s; }
+.settings-modal.open, .dev-modal.open, .welcome-modal.open, .guest-intro-modal.open { opacity: 1; pointer-events: auto; }
+.settings-content, .dev-content, .welcome-content, .guest-intro-content { background: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 24px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 30px 28px; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+.settings-header, .dev-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--card-border); padding-bottom: 15px; }
+.settings-close, .dev-close { background: transparent; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 8px; }
+.toggle { width: 46px; height: 26px; background: var(--input-bg); border-radius: 50px; cursor: pointer; position: relative; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: var(--text-muted); border-radius: 50%; transition: 0.3s; }
+.toggle.on { background: var(--gradient-btn); }
+.toggle.on::after { left: 22px; background: #fff; }
+.segmented { display: flex; background: var(--input-bg); border-radius: 10px; padding: 3px; }
+.segmented button { padding: 6px 12px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; border-radius: 8px; }
+.segmented button.active { background: var(--gradient-btn); color: #fff; }
+.page { display: none; animation: fadeIn 0.5s ease both; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.card { padding: 40px 30px 32px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 24px; backdrop-filter: blur(14px); text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,0.55); position: relative; z-index: 2; }
+.title { font-size: 13px; letter-spacing: 6px; text-transform: uppercase; opacity: 0.6; margin-bottom: 6px; }
+.names { font-size: 34px; margin-bottom: 6px; background: linear-gradient(90deg, #ff9ecb, #c58fff, #ff9ecb); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.cities { font-size: 13px; opacity: 0.65; margin-bottom: 6px; }
+.hometown { font-size: 11px; opacity: 0.5; margin-bottom: 16px; text-transform: uppercase; }
+.nicknames { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; }
+.nicknames .tag { padding: 5px 12px; border-radius: 30px; background: rgba(255,158,203,0.12); border: 1px solid rgba(255,158,203,0.3); color: #ffb3d9; }
+.nicknames .tag.to-me { background: rgba(143,211,255,0.12); border-color: rgba(143,211,255,0.3); color: #8fd3ff; }
+.heart { font-size: 40px; display: inline-block; margin: 12px 0; animation: beat 1.4s infinite; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.2); } 40% { transform: scale(0.95); } 60% { transform: scale(1.12); } }
+.counter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 22px; }
+.counter .unit { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px 6px; }
+.counter .num { font-size: 24px; font-weight: bold; color: var(--accent-pink); display: block; }
+.counter .label { font-size: 10px; text-transform: uppercase; opacity: 0.55; }
+.message { font-size: 18px; line-height: 1.6; min-height: 100px; display: flex; align-items: center; justify-content: center; font-style: italic; transition: 0.5s; }
+.btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+button.main-btn { padding: 12px 24px; font-size: 14px; color: #fff; background: var(--gradient-btn); border: none; border-radius: 50px; cursor: pointer; }
+button.main-btn.alt { background: var(--gradient-btn-alt); }
+.signature { margin-top: 22px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.45; }
+.quiz-input { width: 100%; padding: 14px; margin-top: 15px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); text-align: center; }
+.plan-input-box, .moment-input-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.plan-input-box { flex-direction: row; }
+.plan-input-box input, .moment-input-box input { flex: 1; padding: 12px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); }
+.plan-item { display: flex; justify-content: space-between; padding: 12px 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+.plan-item.done .plan-text { opacity: 0.5; text-decoration: line-through; }
+.plan-checkbox { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--accent-pink); }
+.plan-item.done .plan-checkbox { background: var(--accent-pink); }
+.plan-actions button { background: none; border: none; cursor: pointer; font-size: 16px; margin-left: 8px; }
+.moment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.moment-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; position: relative; text-align: left; }
+.moment-card img { width: 100%; height: 200px; object-fit: cover; }
+.moment-card-content { padding: 15px; }
+.moment-actions { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 10px; }
+.moment-actions button { background: none; border: none; color: #fff; cursor: pointer; font-size: 14px; }
+#book { width: 100%; height: 700px; position: relative; }
+.book-controls { margin-top: 20px; display: flex; gap: 15px; justify-content: center; }
+.book-controls button { padding: 10px 20px; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-primary); border-radius: 20px; cursor: pointer; }
+/* РОМАН */
+.roman-section { background: linear-gradient(135deg, #f5e6d3, #ede0c8); border-radius: 24px; padding: 40px 20px; color: #3d2817; }
+.roman-title { font-family: 'Cinzel', serif; font-size: 42px; text-align: center; color: #6b4423; }
+.book-3d { position: relative; width: 900px; max-width: 95vw; height: 620px; margin: 40px auto; display: flex; }
+.book-page { width: 50%; height: 100%; background: #fdf6e3; padding: 50px 45px; overflow-y: auto; font-family: 'Cormorant Garamond', serif; font-size: 17px; }
+.book-page.left { border-radius: 8px 0 0 8px; box-shadow: inset -20px 0 40px rgba(0,0,0,0.08); }
+.book-page.right { border-radius: 0 8px 8px 0; box-shadow: inset 20px 0 40px rgba(0,0,0,0.08); }
+.book-cover { position: absolute; width: 50%; height: 100%; right: 0; background: linear-gradient(135deg, #6b4423, #503219); display: flex; flex-direction: column; justify-content: center; align-items: center; transform-origin: left center; transition: transform 1s; z-index: 10; border-radius: 0 8px 8px 0; }
+.book-cover.open { transform: rotateY(-180deg); }
+.cover-title { font-family: 'Cinzel', serif; font-size: 38px; color: #d4a574; text-align: center; margin: 20px 0; }
+.book-nav { display: flex; justify-content: center; gap: 30px; align-items: center; margin-top: 20px; }
+.book-nav-btn { padding: 10px 25px; background: #8b5a2b; color: #fff; border: none; border-radius: 30px; cursor: pointer; font-family: 'Cinzel'; }
+/* 100 ПРИЧИН */
+.reasons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; perspective: 1000px; }
+.flip-card { height: 200px; cursor: pointer; transition: transform 0.6s; transform-style: preserve-3d; position: relative; }
+.flip-card.flipped { transform: rotateY(180deg); }
+.flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--card-bg); border: 2px solid var(--card-border); }
+.flip-card-front { background: linear-gradient(135deg, #b03a6a, #7a2a8a); color: #fff; }
+.flip-card-back { background: #7a2a8a; color: #fff; transform: rotateY(180deg); text-align: center; font-size: 14px; }
+.flip-card-number { font-size: 48px; font-family: 'Cinzel'; }
+/* ЭФФЕКТЫ */
+.star { position: fixed; background: #fff; border-radius: 50%; pointer-events: none; animation: twinkle 3s infinite; z-index: 0; }
+@keyframes twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; } }
+.float { position: fixed; bottom: -40px; pointer-events: none; animation: rise 10s linear forwards; z-index: 1; }
+@keyframes rise { to { transform: translateY(-115vh) rotate(360deg); opacity: 0; } }
+.petal { position: absolute; width: 12px; height: 12px; background: radial-gradient(circle, #ffb3d9, #ff6b9d); border-radius: 150% 0; animation: petalFall 8s linear forwards; }
+@keyframes petalFall { 0% { transform: translateY(-100px) rotate(0deg); opacity: 0; } 10% { opacity: 0.8; } 100% { transform: translateY(700px) rotate(720deg); opacity: 0; } }
+.spark { position: fixed; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; animation: burst 1.1s ease-out forwards; }
+@keyframes burst { from { transform: translate(0,0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 12000; display: flex; flex-direction: column; gap: 10px; }
+.toast { background: var(--modal-bg); border-left: 4px solid var(--accent-pink); padding: 14px 20px; border-radius: 12px; color: var(--text-primary); font-size: 14px; animation: toastIn 0.4s; }
+@keyframes toastIn { from { transform: translateX(400px); } to { transform: translateX(0); } }
+@media (max-width: 768px) {
+  .moment-grid { grid-template-columns: 1fr; }
+  .book-3d { height: 500px; }
+  .book-page { padding: 30px 20px; font-size: 15px; }
+  .roman-title { font-size: 32px; }
+  .cover-title { font-size: 28px; }
+}
+@media (max-width: 520px) {
+  #book { height: 500px; }
+  .reasons-grid { grid-template-columns: repeat(2, 1fr); }
+  .flip-card { height: 160px; }
+  .flip-card-number { font-size: 36px; }
+  .flip-card-back { font-size: 12px; }
+}
 </style>
 </head>
-<body class="shimmer-enabled animations-on">
-<!-- ВСТАВЬ СЮДА ВСЮ СВОЮ HTML-РАЗМЕТКУ ИЗ ФАЙЛА -->
-<!-- Включая login-screen, nav, все секции (page-home, page-book и т.д.) и модальные окна -->
-<!-- ... -->
+<body class="shimmer-enabled">
+
+<div class="login-overlay" id="login-screen">
+  <div class="login-box">
+    <h2>Вход на сайт</h2>
+    <input type="email" id="email" placeholder="Email" autocomplete="email">
+    <input type="password" id="password" placeholder="Пароль" autocomplete="current-password">
+    <button class="login-btn" onclick="login()">Войти</button>
+    <button class="login-btn guest" onclick="loginAsGuest()">Войти как гость</button>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="main-content">
+  <nav class="nav">
+    <button class="active" data-page="home">Главная</button>
+    <button data-page="messages" id="nav-messages">Признания</button>
+    <button data-page="quiz">Викторина</button>
+    <button data-page="book">Книга 📖</button>
+    <button data-page="roman">Роман 📕</button>
+    <button data-page="reasons">100 причин 💝</button>
+    <button data-page="results" id="nav-results" class="hidden">Результаты 🏆</button>
+    <button data-page="plans">Планы</button>
+    <button data-page="moments">Моменты</button>
+    <div class="account-wrapper" id="account-wrapper">
+      <button class="account-btn" onclick="toggleAccountMenu(event)">
+        <div class="account-avatar" id="account-avatar">?</div>
+        <span class="account-name" id="account-name">Гость</span>
+        <span class="account-arrow">▼</span>
+      </button>
+      <div class="account-dropdown" id="account-dropdown">
+        <button class="dropdown-item" onclick="openSettings()">⚙️ Настройки</button>
+        <button class="dropdown-item hidden" id="dev-menu-btn" onclick="openDevMenu()">🛠️ Меню разработчика</button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item danger" onclick="logout()">🚪 Выход</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page active" id="page-home">
+    <div class="card">
+      <div class="title">с 14 июля 2023</div>
+      <div class="names">Альберт & Василиса</div>
+      <div class="cities">Мирный <span class="arrow">→</span> Оренбург</div>
+      <div class="hometown">Оба родом из Соль-Илецка · Школа №5</div>
+      <div id="private-nicknames">
+        <div class="nicknames"><span class="tag">зайка</span><span class="tag">малыш</span><span class="tag">булочка с маком</span></div>
+        <div class="nicknames"><span class="tag to-me">диванчик</span><span class="tag to-me">зайчик</span><span class="tag to-me">котик</span></div>
+      </div>
+      <div class="heart">❤️</div>
+      <div class="counter" id="counter-block">
+        <div class="unit"><span class="num" id="days">0</span><span class="label">дней</span></div>
+        <div class="unit"><span class="num" id="hours">0</span><span class="label">часов</span></div>
+        <div class="unit"><span class="num" id="minutes">0</span><span class="label">минут</span></div>
+        <div class="unit"><span class="num" id="seconds">0</span><span class="label">секунд</span></div>
+      </div>
+      <div id="private-message">
+        <div class="message" id="message">Загрузка...</div>
+        <div class="btn-row">
+          <button class="main-btn" onclick="nextMessage()">Ещё одно 💌</button>
+          <button class="main-btn alt" onclick="fireworks(event)">Салют 🎆</button>
+        </div>
+      </div>
+      <div id="guest-message" class="guest-msg hidden" style="margin-top:20px; font-style:italic; opacity:0.7;">
+        Это личный сайт Альберта и Василисы. Гостям тут рады, но самое сокровенное — только для них двоих. 😉
+      </div>
+      <div id="albert-secret" class="hidden" style="margin-top:20px; padding:15px; border:1px dashed #8fd3ff; border-radius:12px; font-size:14px; color:#8fd3ff;">
+        🛡️ <b>Панель Админа:</b> Ты вошел как Альберт.
+      </div>
+      <div id="vasilisa-secret" class="hidden" style="margin-top:20px; padding:15px; border:1px dashed #ff9ecb; border-radius:12px; font-size:14px; color:#ffb3d9;">
+        💖 <b>Только для тебя, зайка:</b> Ты вошла как Василиса.
+      </div>
+      <div class="signature">~1700 км · одно сердце на двоих</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-messages">
+    <div class="card">
+      <div class="title">признания</div>
+      <div class="names" style="font-size:26px;">Каждое — тебе</div>
+      <div class="message" id="message-big" style="min-height:200px;font-size:19px;">Загрузка...</div>
+      <div class="btn-row"><button class="main-btn" onclick="nextMessageBig()">Следующее 💌</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-quiz">
+    <div class="card">
+      <div class="title" id="quiz-title">викторина</div>
+      <div class="names" id="quiz-subtitle" style="font-size:24px;">Как хорошо ты меня знаешь?</div>
+      <div id="quiz-box" style="margin-top:24px;">
+        <div class="quiz-progress" id="quiz-progress" style="font-size: 11px; opacity: 0.5; margin-bottom: 16px;">Вопрос 1 / 5</div>
+        <div class="quiz-q" id="quiz-q" style="font-size: 17px; margin-bottom: 20px;">Загрузка...</div>
+        <div class="quiz-options" id="quiz-options" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <div id="guest-name-box" class="hidden">
+          <input type="text" id="guest-name-input" class="quiz-input" placeholder="Введите ваше имя">
+          <button class="main-btn" onclick="submitGuestName()" style="margin-top:10px;">Отправить результат</button>
+        </div>
+        <div id="guest-thanks" class="hidden" style="margin-top: 20px; padding: 20px; background: rgba(255,158,203,0.1); border-radius: 16px;">
+          <div id="guest-thanks-text"></div>
+        </div>
+      </div>
+      <div class="btn-row" id="quiz-restart-btn" style="margin-top:20px;"><button class="main-btn" onclick="startQuiz()">Начать заново 🔄</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-book">
+    <div class="card">
+      <div class="title">подарок</div>
+      <div class="names" style="font-size:24px;">Meeting at the cherry tree</div>
+      <div id="book"></div>
+      <div class="book-controls">
+        <button onclick="prevPage()">⬅️ Назад</button>
+        <button onclick="nextPage()">Вперед ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-roman">
+    <div class="roman-section">
+      <div class="roman-title">Одно сердце на двоих</div>
+      <div class="book-3d" id="roman-book">
+        <div class="book-page left"><div id="roman-left-content"></div></div>
+        <div class="book-page right"><div id="roman-right-content"></div></div>
+        <div class="book-cover" id="roman-cover">
+          <div class="cover-title">Вишнёвый сад</div>
+          <div style="color:#e8c9a0; font-family:'Cormorant Garamond'; font-size:18px;">Роман об Альберте и Василисе</div>
+        </div>
+      </div>
+      <div class="book-nav">
+        <button class="book-nav-btn" onclick="romanPrev()">◦ НАЗАД ◦</button>
+        <button class="book-nav-btn" onclick="romanNext()">ДАЛЕЕ ◦</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-reasons">
+    <div class="card">
+      <div class="title">100 причин</div>
+      <div class="names" style="font-size:28px;">Почему я тебя люблю 💝</div>
+      <div class="reasons-grid" id="reasons-grid" style="margin-top:30px;"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-results">
+    <div class="card">
+      <div class="title">результаты</div>
+      <div class="names" style="font-size:24px;">Как вас знают гости?</div>
+      <div id="results-list" style="margin-top: 24px; text-align: left;"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-plans">
+    <div class="card">
+      <div class="title">наши планы</div>
+      <div class="names" style="font-size:24px;">Что мы сделаем вместе</div>
+      <div id="plan-add-box" class="plan-input-box hidden" style="margin-top: 20px;">
+        <input type="text" id="new-plan-input" placeholder="Например: Съездить в Казань">
+        <button class="main-btn" onclick="addPlan()">Добавить</button>
+      </div>
+      <div id="plans-list" style="margin-top: 20px;"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-moments">
+    <div class="card">
+      <div class="title">наши моменты</div>
+      <div class="names" style="font-size:24px;">Фотографии и воспоминания</div>
+      <div id="moment-add-box" class="moment-input-box hidden" style="margin-top: 20px;">
+        <input type="text" id="new-moment-title" placeholder="Заголовок">
+        <input type="text" id="new-moment-desc" placeholder="Описание">
+        <input type="text" id="new-moment-img" placeholder="Ссылка на фото">
+        <button class="main-btn" onclick="addMoment()">Добавить момент</button>
+      </div>
+      <div id="moments-list" class="moment-grid" style="margin-top: 20px;"></div>
+    </div>
+  </section>
+</div>
+
+<div class="settings-modal" id="settings-modal" onclick="if(event.target===this) closeSettings()">
+  <div class="settings-content">
+    <div class="settings-header"><h2>⚙️ Настройки</h2><button class="settings-close" onclick="closeSettings()">✕</button></div>
+    <div class="setting-row">
+      <div>Тема</div>
+      <div class="segmented">
+        <button onclick="setTheme('dark')" id="btn-theme-dark">Темная</button>
+        <button onclick="setTheme('light')" id="btn-theme-light">Светлая</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
 
 <script type="module">
-// ==========================================
-// 1. КОНФИГУРАЦИЯ И ИНИЦИАЛИЗАЦИЯ
-// ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyD1bB3UCD2tan-OEOZkcn1KuauMgMiW8nw",
   authDomain: "ourhistoryorenburg.firebaseapp.com",
@@ -36,55 +381,19 @@ const firebaseConfig = {
 };
 
 let _app = null, _fs = null, _auth = null;
-
-async function getApp() {
-  if (_app) return _app;
-  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
-  _app = initializeApp(firebaseConfig);
-  return _app;
-}
-
-async function getDb() {
-  if (_fs) return _fs;
-  const app = await getApp();
-  const m = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
-  _fs = { db: m.getFirestore(app), ...m };
-  return _fs;
-}
-
-async function getAuthModule() {
-  if (_auth) return _auth;
-  const app = await getApp();
-  const m = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js");
-  _auth = { auth: m.getAuth(app), ...m };
-  return _auth;
-}
-
-// ==========================================
-// 2. ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ И НАСТРОЙКИ
-// ==========================================
-const loginScreen = document.getElementById('login-screen');
-const mainContent = document.getElementById('main-content');
-const errorMsg = document.getElementById('error-msg');
+async function getApp() { if (_app) return _app; const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"); _app = initializeApp(firebaseConfig); return _app; }
+async function getDb() { if (_fs) return _fs; const app = await getApp(); const m = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"); _fs = { db: m.getFirestore(app), ...m }; return _fs; }
+async function getAuthModule() { if (_auth) return _auth; const app = await getApp(); const m = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"); _auth = { auth: m.getAuth(app), ...m }; return _auth; }
 
 let currentRole = 'guest';
 let pageFlipInstance = null;
-let decorationsStarted = false;
 let guestName = '';
-let floatsInterval = null, autoMsgInterval = null, petalsInterval = null;
+let floatsInterval = null;
 
-const DEFAULT_SETTINGS = {
-  theme: 'dark', font: 'medium', shimmer: true, animations: true,
-  compact: false, timer: true, autoMessages: true, petals: true
-};
-let settings = { ...DEFAULT_SETTINGS };
-
-// ==========================================
-// 3. НЕДОСТАЮЩИЕ ДАННЫЕ (РОМАН, 100 ПРИЧИН, ДОНАТЫ)
-// ==========================================
+// ДАННЫЕ ДЛЯ РОМАНА И ПРИЧИН
 const romanPages = [
-  { left: "Глава 1<br><br>Мы жили в одном городе, ходили по одним улицам, но судьба свела нас только тогда, когда пришло время.", right: "Я учился в техникуме, а ты была в 8 классе. И кто бы мог подумать, что всё так сложится.", leftPage: 1, rightPage: 2 },
-  { left: "Глава 2<br><br>Наши встречи под вишневым деревом. Тайные прогулки, когда родители не видели.", right: "14 июля 2023 года мы официально стали парой. Это наша точка отсчета.", leftPage: 3, rightPage: 4 }
+  { left: "<div class='book-chapter-title'>Глава 1</div><p>Мы жили в одном городе, ходили по одним улицам, но судьба свела нас только тогда, когда пришло время.</p>", right: "<p>Я учился в техникуме, а ты была в 8 классе. И кто бы мог подумать, что всё так сложится.</p>" },
+  { left: "<div class='book-chapter-title'>Глава 2</div><p>Наши встречи под вишневым деревом. Тайные прогулки, когда родители не видели.</p>", right: "<p>14 июля 2023 года мы официально стали парой. Это наша точка отсчета.</p>" }
 ];
 
 const reasonsData = [
@@ -93,312 +402,23 @@ const reasonsData = [
   "За твой смех, который я готов слушать вечно.",
   "За твои глаза, в которых я тону.",
   "За то, что ты всегда поддерживаешь меня.",
-  // ... допиши остальные причины в этот массив, я добавил 5 для примера
+  "За наши бесконечные разговоры по ночам.",
+  "За то, как ты готовишь (даже если это макароны)."
 ];
 
-const donationsList = JSON.parse(localStorage.getItem('mock_donations') || '[]');
-
-// ==========================================
-// 4. ЛОГИКА НАСТРОЕК И ИНТЕРФЕЙСА
-// ==========================================
-function loadSettings() {
-  try {
-    const saved = localStorage.getItem('av_settings');
-    if (saved) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
-  } catch (e) { console.warn('Ошибка загрузки настроек', e); }
-  applySettings();
-}
-
-function saveSettings() {
-  try { localStorage.setItem('av_settings', JSON.stringify(settings)); }
-  catch (e) { console.warn('Ошибка сохранения', e); }
-}
-
-function applySettings() {
-  const html = document.documentElement;
-  const body = document.body;
-  
-  html.setAttribute('data-theme', settings.theme);
-  html.setAttribute('data-font', settings.font);
-  body.classList.toggle('shimmer-enabled', settings.shimmer);
-  body.classList.toggle('animations-on', settings.animations);
-  body.classList.toggle('compact', settings.compact);
-  
-  document.querySelectorAll('.theme-option').forEach(el => el.classList.toggle('active', el.dataset.themeValue === settings.theme));
-  document.querySelectorAll('#font-segmented button').forEach(el => el.classList.toggle('active', el.dataset.fontValue === settings.font));
-  
-  const toggles = { 'toggle-shimmer': 'shimmer', 'toggle-animations': 'animations', 'toggle-compact': 'compact', 'toggle-timer': 'timer', 'toggle-autoMessages': 'autoMessages', 'toggle-petals': 'petals' };
-  for (const [id, key] of Object.entries(toggles)) {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle('on', settings[key]);
-  }
-
-  const counterBlock = document.getElementById('counter-block');
-  if (counterBlock) counterBlock.classList.toggle('hidden', !settings.timer);
-
-  if (settings.animations && !decorationsStarted) startDecorations();
-  if (!settings.animations && decorationsStarted) stopDecorations();
-
-  if (settings.autoMessages) startAutoMessages(); else stopAutoMessages();
-  if (settings.petals) startPetals(); else stopPetals();
-}
-
-window.setTheme = (theme) => { settings.theme = theme; saveSettings(); applySettings(); showToast(theme === 'light' ? '☀️ Светлая тема' : '🌙 Тёмная тема', 'info'); };
-window.setFont = (size) => { settings.font = size; saveSettings(); applySettings(); };
-window.toggleSetting = (key) => { settings[key] = !settings[key]; saveSettings(); applySettings(); };
-window.resetSettings = () => { settings = { ...DEFAULT_SETTINGS }; saveSettings(); applySettings(); showToast('✅ Настройки сброшены', 'success'); };
-window.clearAllData = () => { if (confirm('Удалить ВСЕ данные?')) { localStorage.clear(); location.reload(); } };
-
-// ==========================================
-// 5. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (ТОСТЫ, МЕНЮ)
-// ==========================================
-function showToast(message, type = 'info') {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-  const icons = { success: '✅', error: '❌', info: '💡' };
-  toast.innerHTML = `<span>${icons[type] || '💡'}</span><span>${message}</span>`;
-  container.appendChild(toast);
-  setTimeout(() => { toast.classList.add('hide'); setTimeout(() => toast.remove(), 300); }, 2500);
-}
-window.showToast = showToast;
-
-window.toggleAccountMenu = (e) => {
-  e.stopPropagation();
-  document.getElementById('account-wrapper').classList.toggle('open');
-};
-
-document.addEventListener('click', (e) => {
-  const wrapper = document.getElementById('account-wrapper');
-  if (wrapper && !wrapper.contains(e.target)) wrapper.classList.remove('open');
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    document.getElementById('account-wrapper')?.classList.remove('open');
-    closeSettings(); closeDevMenu(); closeWelcome(); closeGuestIntro();
-  }
-});
-
-function updateAccountUI(role) {
-  const avatar = document.getElementById('account-avatar');
-  const name = document.getElementById('account-name');
-  const devBtn = document.getElementById('dev-menu-btn');
-  if (!avatar || !name) return;
-  
-  const initials = { albert: 'А', vasilisa: 'В', guest: 'Г' };
-  const names = { albert: 'Альберт', vasilisa: 'Василиса', guest: guestName || 'Гость' };
-  
-  avatar.textContent = initials[role] || 'Г';
-  avatar.classList.toggle('guest', role === 'guest');
-  name.textContent = names[role] || 'Гость';
-  if (devBtn) devBtn.classList.toggle('hidden', role === 'guest');
-}
-
-window.openSettings = () => { document.getElementById('account-wrapper').classList.remove('open'); document.getElementById('settings-modal').classList.add('open'); };
-window.closeSettings = () => { document.getElementById('settings-modal').classList.remove('open'); };
-window.openContact = () => { document.getElementById('account-wrapper').classList.remove('open'); window.open('https://vk.ru/imambayev01', '_blank', 'noopener'); };
-
-window.shareSite = async () => {
-  document.getElementById('account-wrapper').classList.remove('open');
-  const url = window.location.href;
-  try {
-    await navigator.clipboard.writeText(url);
-    showToast('🔗 Ссылка скопирована!', 'success');
-  } catch (e) { showToast('❌ Не удалось скопировать', 'error'); }
-};
-
-// ==========================================
-// 6. ДЕКОРАЦИИ (ЗВЕЗДЫ, ЛЕПЕСТКИ)
-// ==========================================
-function startDecorations() {
-  if (decorationsStarted) return;
-  decorationsStarted = true;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const starsContainer = document.createElement('div');
-  starsContainer.id = 'stars-container';
-  document.body.appendChild(starsContainer);
-
-  let created = 0;
-  const total = 40;
-  function addStarsBatch() {
-    if (!starsContainer) return;
-    const frag = document.createDocumentFragment();
-    const end = Math.min(created + 10, total);
-    for (let s = created; s < end; s++) {
-      const st = document.createElement('div'); st.className = 'star';
-      const size = 1 + Math.random() * 2.5;
-      st.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation-delay:${Math.random()*3}s`;
-      frag.appendChild(st);
-    }
-    starsContainer.appendChild(frag);
-    created = end;
-    if (created < total) requestAnimationFrame(addStarsBatch);
-  }
-  requestAnimationFrame(addStarsBatch);
-
-  const symbols = ['❤️', '💕', '✨', '💖', '🤍'];
-  floatsInterval = setInterval(() => {
-    const el = document.createElement('div'); el.className = 'float';
-    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    el.style.left = Math.random() * 100 + 'vw'; el.style.fontSize = (14 + Math.random() * 24) + 'px';
-    el.style.opacity = 0.35 + Math.random() * 0.4; el.style.animationDuration = (7 + Math.random() * 6) + 's';
-    document.body.appendChild(el); setTimeout(() => el.remove(), 14000);
-  }, 900);
-}
-
-function stopDecorations() {
-  if (!decorationsStarted) return;
-  decorationsStarted = false;
-  if (floatsInterval) { clearInterval(floatsInterval); floatsInterval = null; }
-  document.querySelectorAll('.float, .star').forEach(el => el.remove());
-  const sc = document.getElementById('stars-container'); if (sc) sc.remove();
-}
-
-function startAutoMessages() { if (!autoMsgInterval) autoMsgInterval = setInterval(window.nextMessage, 10000); }
-function stopAutoMessages() { if (autoMsgInterval) { clearInterval(autoMsgInterval); autoMsgInterval = null; } }
-
-function startPetals() {
-  if (petalsInterval) return;
-  petalsInterval = setInterval(() => {
-    const wrapper = document.getElementById('roman-book-wrapper');
-    if (!wrapper) return;
-    const page = document.getElementById('page-roman');
-    if (!page.classList.contains('active')) return;
-    const petal = document.createElement('div'); petal.className = 'petal';
-    petal.style.left = Math.random() * 100 + '%'; petal.style.top = '-20px';
-    petal.style.animationDuration = (5 + Math.random() * 5) + 's';
-    wrapper.appendChild(petal); setTimeout(() => petal.remove(), 10000);
-  }, 800);
-}
-function stopPetals() { if (petalsInterval) { clearInterval(petalsInterval); petalsInterval = null; } document.querySelectorAll('.petal').forEach(el => el.remove()); }
-
-// ==========================================
-// 7. АВТОРИЗАЦИЯ И РОЛИ
-// ==========================================
-window.login = async function() {
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
-  if (errorMsg) errorMsg.textContent = '';
-  try {
-    const { auth, signInWithEmailAndPassword } = await getAuthModule();
-    await signInWithEmailAndPassword(auth, email, password);
-    localStorage.removeItem('isGuest');
-  } catch (e) { if (errorMsg) errorMsg.textContent = 'Ошибка: неверный email или пароль.'; }
-};
-
-window.loginAsGuest = function() {
-  localStorage.setItem('isGuest', 'true');
-  if (loginScreen) loginScreen.classList.add('hidden');
-  if (mainContent) mainContent.classList.remove('hidden');
-  setRoleUI('guest');
-  updateCounter();
-  if (settings.animations) startDecorations();
-  setTimeout(() => { document.getElementById('guest-intro-modal')?.classList.add('open'); }, 500);
-};
-
-window.logout = async function() {
-  document.getElementById('account-wrapper')?.classList.remove('open');
-  localStorage.removeItem('isGuest');
-  localStorage.removeItem('guestName');
-  try {
-    const { auth, signOut } = await getAuthModule();
-    if (auth.currentUser) await signOut(auth);
-  } catch (e) {}
-  location.reload();
-};
-
-function setRoleUI(role) {
-  currentRole = role;
-  updateAccountUI(role);
-  
-  const els = {
-    albert: document.getElementById('albert-secret'),
-    vasilisa: document.getElementById('vasilisa-secret'),
-    navRes: document.getElementById('nav-results'),
-    planAdd: document.getElementById('plan-add-box'),
-    momentAdd: document.getElementById('moment-add-box'),
-    privNick: document.getElementById('private-nicknames'),
-    privMsg: document.getElementById('private-message'),
-    guestMsg: document.getElementById('guest-message'),
-    navMsg: document.getElementById('nav-messages'),
-    quizSub: document.getElementById('quiz-subtitle')
-  };
-
-  if (els.albert) els.albert.classList.add('hidden');
-  if (els.vasilisa) els.vasilisa.classList.add('hidden');
-  if (els.navRes) els.navRes.classList.add('hidden');
-  if (els.planAdd) els.planAdd.classList.add('hidden');
-  if (els.momentAdd) els.momentAdd.classList.add('hidden');
-
-  if (role === 'guest') {
-    els.privNick?.classList.add('hidden');
-    els.privMsg?.classList.add('hidden');
-    els.guestMsg?.classList.remove('hidden');
-    if (els.navMsg) els.navMsg.style.display = 'none';
-    if (els.quizSub) els.quizSub.textContent = "Насколько хорошо вы знаете Альберта и Василису?";
-  } else {
-    els.privNick?.classList.remove('hidden');
-    els.privMsg?.classList.remove('hidden');
-    els.guestMsg?.classList.add('hidden');
-    if (els.navMsg) els.navMsg.style.display = 'block';
-    if (els.quizSub) els.quizSub.textContent = "Как хорошо ты меня знаешь?";
-    els.navRes?.classList.remove('hidden');
-    els.planAdd?.classList.remove('hidden');
-    els.momentAdd?.classList.remove('hidden');
-
-    if (role === 'albert') els.albert?.classList.remove('hidden');
-    if (role === 'vasilisa') els.vasilisa?.classList.remove('hidden');
-  }
-  startQuiz();
-}
-
-// ==========================================
-// 8. ГЛАВНАЯ ЛОГИКА (СЧЕТЧИК, ПРИЗНАНИЯ)
-// ==========================================
-const START_DATE = new Date(2023, 6, 14, 0, 0, 0);
-
+// СЧЕТЧИК И ПРИЗНАНИЯ
+const START_DATE = new Date(2023, 6, 14);
 const messages = [
   "Зайка, между Мирным и Оренбургом ~1700 км. Но ты всё равно ближе всех.",
   "Булочка с маком, ты — самая сладкая часть моего дня. Даже на расстоянии.",
   "Малыш, 14 июля 2023 — день, когда карта мира стала меньше, а сердце — больше.",
   "Зайка, я не искал повода. Повод — это ты. И это навсегда.",
-  "Ты в Оренбурге, я в Мирном. Но моё «доброе утро» всё равно твоё, малыш.",
-  "Булочка с маком, говорят, расстояние убивает любовь. Врут. Оно проверяет. Мы прошли.",
-  "Зайка, ты — мой любимый человек на расстоянии одного звонка.",
-  "Альберт из Мирного, Василиса из Оренбурга. А история — наша, малыш.",
-  "Если бы я выбирал, где просыпаться, — это был бы твой город, зайка.",
-  "Зайка, диванчик скучает. Это я, если что. Твой диванчик.",
-  "Булочка с маком, мы же с тобой из одного города. Соль-Илецк навсегда в сердце.",
-  "Малыш, школа №5, техникум, 8 класс... И всё равно судьба свела нас вместе.",
-  "Зайка, спасибо, что ты есть. Просто есть. Этого уже достаточно.",
-  "Ты моё «спокойной ночи» и моё «доброе утро». Всё остальное — детали, малыш.",
-  "Даже в самый серый день у меня есть ты. И это уже праздник, зайка."
+  "Ты в Оренбурге, я в Мирном. Но моё «доброе утро» всё равно твоё, малыш."
 ];
-
 let lastIndex = -1;
-window.nextMessage = function() {
-  const msgEl = document.getElementById('message');
-  if (!msgEl) return;
-  let i; do { i = Math.floor(Math.random() * messages.length); } while (i === lastIndex && messages.length > 1);
-  lastIndex = i; msgEl.classList.add('fade');
-  setTimeout(() => { msgEl.textContent = messages[i]; msgEl.classList.remove('fade'); }, 320);
-};
-
-let bigIndex = -1;
-window.nextMessageBig = function() {
-  const msgBig = document.getElementById('message-big');
-  if (!msgBig) return;
-  let i; do { i = Math.floor(Math.random() * messages.length); } while (i === bigIndex && messages.length > 1);
-  bigIndex = i; msgBig.classList.add('fade');
-  setTimeout(() => { msgBig.textContent = messages[i]; msgBig.classList.remove('fade'); }, 320);
-};
 
 function updateCounter() {
-  const d = document.getElementById('days');
-  if (!d) return;
+  const d = document.getElementById('days'); if (!d) return;
   const diff = new Date() - START_DATE;
   const totalSec = Math.floor(diff / 1000);
   d.textContent = Math.floor(totalSec / 86400);
@@ -406,17 +426,67 @@ function updateCounter() {
   document.getElementById('minutes').textContent = Math.floor((totalSec % 3600) / 60);
   document.getElementById('seconds').textContent = totalSec % 60;
 }
+setInterval(updateCounter, 1000); updateCounter();
 
-// ==========================================
-// 9. НАВИГАЦИЯ И ВКЛАДКИ
-// ==========================================
+window.nextMessage = () => {
+  const el = document.getElementById('message'); if (!el) return;
+  let i; do { i = Math.floor(Math.random() * messages.length); } while (i === lastIndex);
+  lastIndex = i; el.textContent = messages[i];
+};
+window.nextMessageBig = () => {
+  const el = document.getElementById('message-big'); if (!el) return;
+  let i; do { i = Math.floor(Math.random() * messages.length); } while (i === lastIndex);
+  lastIndex = i; el.textContent = messages[i];
+};
+nextMessage();
+
+// РОМАН
+let romanIdx = 0;
+window.romanNext = () => {
+  if (romanIdx < romanPages.length) {
+    romanIdx++;
+    document.getElementById('roman-cover').classList.add('open');
+    document.getElementById('roman-left-content').innerHTML = romanPages[romanIdx-1].left;
+    document.getElementById('roman-right-content').innerHTML = romanPages[romanIdx-1].right;
+  }
+};
+window.romanPrev = () => {
+  if (romanIdx > 0) {
+    romanIdx--;
+    if (romanIdx === 0) {
+      document.getElementById('roman-cover').classList.remove('open');
+      document.getElementById('roman-left-content').innerHTML = '';
+      document.getElementById('roman-right-content').innerHTML = '';
+    } else {
+      document.getElementById('roman-left-content').innerHTML = romanPages[romanIdx-1].left;
+      document.getElementById('roman-right-content').innerHTML = romanPages[romanIdx-1].right;
+    }
+  }
+};
+
+// 100 ПРИЧИН
+function renderReasons() {
+  const grid = document.getElementById('reasons-grid'); if (!grid) return;
+  grid.innerHTML = reasonsData.map((reason, i) => `
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">
+          <div class="flip-card-number">${i + 1}</div>
+        </div>
+        <div class="flip-card-back">${reason}</div>
+      </div>
+    </div>
+  `).join('');
+}
+renderReasons();
+
+// НАВИГАЦИЯ
 document.querySelectorAll('.nav button[data-page]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.nav button[data-page]').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
-    const pageId = 'page-' + btn.dataset.page;
-    document.getElementById(pageId)?.classList.add('active');
+    document.getElementById('page-' + btn.dataset.page)?.classList.add('active');
     
     if (btn.dataset.page === 'results') loadResults();
     if (btn.dataset.page === 'book' && !pageFlipInstance) initBook();
@@ -425,401 +495,283 @@ document.querySelectorAll('.nav button[data-page]').forEach(btn => {
   });
 });
 
-// ==========================================
-// 10. 3D КНИГА (StPageFlip)
-// ==========================================
+// 3D КНИГА
 async function loadPageFlip() {
   return new Promise((resolve) => {
-    if (window.St) { resolve(); return; }
-    const script = document.createElement('script');
-    script.src = "https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js";
-    script.onload = () => resolve();
-    document.head.appendChild(script);
+    if (window.St) return resolve();
+    const s = document.createElement('script');
+    s.src = "https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js";
+    s.onload = () => resolve();
+    document.head.appendChild(s);
   });
 }
-
 async function initBook() {
-  const bookContainer = document.getElementById('book');
-  if (!bookContainer) return;
-  bookContainer.innerHTML = '<div style="display:flex; align-items:center; justify-content:center; height:100%; color:#fff; font-style:italic;">Загрузка книги...</div>';
-  
+  const container = document.getElementById('book'); if (!container) return;
+  container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;">Загрузка...</div>';
   await loadPageFlip();
-  bookContainer.innerHTML = '';
-
-  pageFlipInstance = new St.PageFlip(bookContainer, {
-    width: 1000, height: 1500, size: "stretch", 
-    minWidth: 315, maxWidth: 1200, minHeight: 420, maxHeight: 1800,
-    maxShadowOpacity: 0.5, showCover: true, usePortrait: true, mobileScrollSupport: false, useCanvas: false
-  });
-
+  container.innerHTML = '';
+  pageFlipInstance = new St.PageFlip(container, { width: 1000, height: 1500, size: "stretch", minWidth: 315, maxWidth: 1200, minHeight: 420, maxHeight: 1800, usePortrait: true, showCover: true });
   const pages = ['pages/cover.jpg'];
   for (let i = 1; i <= 248; i++) pages.push(`pages/page%20(${i}).jpg`);
-
   pageFlipInstance.loadFromImages(pages);
-  setTimeout(() => { if(pageFlipInstance) pageFlipInstance.update(); }, 200);
 }
+window.nextPage = () => pageFlipInstance?.flipNext();
+window.prevPage = () => pageFlipInstance?.flipPrevious();
 
-window.nextPage = () => { if (pageFlipInstance) pageFlipInstance.flipNext(); };
-window.prevPage = () => { if (pageFlipInstance) pageFlipInstance.flipPrevious(); };
+// АВТОРИЗАЦИЯ
+window.login = async () => {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  document.getElementById('error-msg').textContent = '';
+  try {
+    const { auth, signInWithEmailAndPassword } = await getAuthModule();
+    await signInWithEmailAndPassword(auth, email, password);
+    localStorage.removeItem('isGuest');
+  } catch (e) { document.getElementById('error-msg').textContent = 'Неверный email или пароль'; }
+};
+window.loginAsGuest = () => {
+  localStorage.setItem('isGuest', 'true');
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('main-content').classList.remove('hidden');
+  setRoleUI('guest');
+  updateAccountUI('guest');
+};
+window.logout = async () => {
+  localStorage.removeItem('isGuest');
+  try { const { auth, signOut } = await getAuthModule(); await signOut(auth); } catch(e) {}
+  location.reload();
+};
 
-// ==========================================
-// 11. РОМАН (3D CSS)
-// ==========================================
-let romanPageIndex = 0;
-function renderRomanPage() {
-  const lc = document.getElementById('roman-left-content');
-  const rc = document.getElementById('roman-right-content');
-  const lp = document.getElementById('roman-left-page');
-  const rp = document.getElementById('roman-right-page');
-  const prog = document.getElementById('roman-progress');
-  if (!lc || !rc) return;
+function setRoleUI(role) {
+  currentRole = role;
+  document.getElementById('albert-secret').classList.add('hidden');
+  document.getElementById('vasilisa-secret').classList.add('hidden');
+  document.getElementById('nav-results').classList.add('hidden');
+  document.getElementById('plan-add-box').classList.add('hidden');
+  document.getElementById('moment-add-box').classList.add('hidden');
 
-  if (romanPageIndex === 0) {
-    document.getElementById('roman-cover').classList.remove('open');
-    lc.innerHTML = ''; rc.innerHTML = '';
-    lp.textContent = ''; rp.textContent = '';
-    prog.textContent = 'ОБЛОЖКА';
+  if (role === 'guest') {
+    document.getElementById('private-nicknames').classList.add('hidden');
+    document.getElementById('private-message').classList.add('hidden');
+    document.getElementById('guest-message').classList.remove('hidden');
+    document.getElementById('nav-messages').style.display = 'none';
+    document.getElementById('quiz-subtitle').textContent = "Насколько хорошо вы знаете Альберта и Василису?";
   } else {
-    document.getElementById('roman-cover').classList.add('open');
-    const page = romanPages[romanPageIndex - 1];
-    lc.innerHTML = `<div class="book-text">${page.left}</div>`;
-    rc.innerHTML = `<div class="book-text">${page.right}</div>`;
-    lp.textContent = page.leftPage;
-    rp.textContent = page.rightPage;
-    prog.textContent = `СТР. ${page.leftPage}-${page.rightPage}`;
+    document.getElementById('private-nicknames').classList.remove('hidden');
+    document.getElementById('private-message').classList.remove('hidden');
+    document.getElementById('guest-message').classList.add('hidden');
+    document.getElementById('nav-messages').style.display = 'block';
+    document.getElementById('quiz-subtitle').textContent = "Как хорошо ты меня знаешь?";
+    document.getElementById('nav-results').classList.remove('hidden');
+    document.getElementById('plan-add-box').classList.remove('hidden');
+    document.getElementById('moment-add-box').classList.remove('hidden');
+    if (role === 'albert') document.getElementById('albert-secret').classList.remove('hidden');
+    if (role === 'vasilisa') document.getElementById('vasilisa-secret').classList.remove('hidden');
   }
-}
-window.romanNext = () => { if (romanPageIndex < romanPages.length) { romanPageIndex++; renderRomanPage(); } };
-window.romanPrev = () => { if (romanPageIndex > 0) { romanPageIndex--; renderRomanPage(); } };
-
-// ==========================================
-// 12. 100 ПРИЧИН
-// ==========================================
-let flippedCount = 0;
-function renderReasons() {
-  const grid = document.getElementById('reasons-grid');
-  if (!grid) return;
-  grid.innerHTML = reasonsData.map((reason, i) => `
-    <div class="flip-card" onclick="this.classList.toggle('flipped'); updateFlippedCount(this)">
-      <div class="flip-card-inner">
-        <div class="flip-card-front">
-          <div class="flip-card-number">${i + 1}</div>
-          <div class="flip-card-hint">Нажми, чтобы открыть</div>
-        </div>
-        <div class="flip-card-back">
-          <div>${reason}</div>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-window.updateFlippedCount = function(card) {
-  flippedCount = document.querySelectorAll('.flip-card.flipped').length;
-  const el = document.getElementById('flipped-count');
-  if (el) el.textContent = flippedCount;
-};
-
-// ==========================================
-// 13. FIREBASE: ПЛАНЫ, МОМЕНТЫ, РЕЗУЛЬТАТЫ, ВИКТОРИНА
-// ==========================================
-async function loadPlans() {
-  const list = document.getElementById('plans-list');
-  if (!list) return;
-  list.innerHTML = '<div style="text-align: center; opacity: 0.5;">Загрузка...</div>';
-  try {
-    const { db, collection, getDocs, query, orderBy } = await getDb();
-    const q = query(collection(db, "plans"), orderBy("date", "asc"));
-    const snap = await getDocs(q);
-    if (snap.empty) { list.innerHTML = '<div style="text-align: center; opacity: 0.5; font-style: italic;">Список пуст. Добавьте первый план!</div>'; return; }
-    
-    list.innerHTML = snap.docs.map(doc => {
-      const data = doc.data();
-      const actions = currentRole !== 'guest' ? `
-        <div class="plan-actions">
-          <button onclick="editPlan('${doc.id}', '${data.text.replace(/'/g, "\\'")}', event)">✏️</button>
-          <button onclick="deletePlan('${doc.id}', event)">🗑️</button>
-        </div>` : '';
-      return `
-        <div class="plan-item ${data.completed ? 'done' : ''}" onclick="togglePlan('${doc.id}', ${data.completed}, event)">
-          <div class="plan-left"><div class="plan-checkbox"></div><div class="plan-text">${data.text}</div></div>
-          ${actions}
-        </div>`;
-    }).join('');
-  } catch (e) { list.innerHTML = '<div style="color:#ff6b6b;">Ошибка загрузки</div>'; }
+  startQuiz();
 }
 
-window.addPlan = async () => {
-  const input = document.getElementById('new-plan-input');
-  if (!input || !input.value.trim()) return;
-  const { db, collection, addDoc } = await getDb();
-  await addDoc(collection(db, "plans"), { text: input.value.trim(), completed: false, date: new Date().toISOString() });
-  input.value = ''; loadPlans();
-};
-window.togglePlan = async (id, status, e) => {
-  if (e) e.stopPropagation();
-  if (currentRole === 'guest') return;
-  const { db, doc, updateDoc } = await getDb();
-  await updateDoc(doc(db, "plans", id), { completed: !status });
-  loadPlans();
-};
-window.deletePlan = async (id, e) => {
-  e.stopPropagation();
-  if (confirm("Точно удалить этот план?")) {
-    const { db, doc, deleteDoc } = await getDb();
-    await deleteDoc(doc(db, "plans", id));
-    loadPlans();
-  }
-};
-window.editPlan = async (id, oldText, e) => {
-  e.stopPropagation();
-  const newText = prompt("Редактировать план:", oldText);
-  if (newText && newText.trim() !== "" && newText !== oldText) {
-    const { db, doc, updateDoc } = await getDb();
-    await updateDoc(doc(db, "plans", id), { text: newText.trim() });
-    loadPlans();
-  }
-};
-
-// МОМЕНТЫ
-async function loadMoments() {
-  const list = document.getElementById('moments-list');
-  if (!list) return;
-  list.innerHTML = '<div style="text-align: center; opacity: 0.5; grid-column: 1/-1;">Загрузка...</div>';
-  try {
-    const { db, collection, getDocs, query, orderBy } = await getDb();
-    const q = query(collection(db, "moments"), orderBy("date", "desc"));
-    const snap = await getDocs(q);
-    if (snap.empty) { list.innerHTML = '<div style="text-align: center; opacity: 0.5; font-style: italic; grid-column: 1/-1;">Пока нет моментов.</div>'; return; }
-    
-    list.innerHTML = snap.docs.map(doc => {
-      const data = doc.data();
-      const actions = currentRole !== 'guest' ? `
-        <div class="moment-actions">
-          <button onclick="editMoment('${doc.id}', '${data.title.replace(/'/g, "\\'")}', '${data.desc.replace(/'/g, "\\'")}', '${data.img.replace(/'/g, "\\'")}')">✏️</button>
-          <button onclick="deleteMoment('${doc.id}')">🗑️</button>
-        </div>` : '';
-      const imgHtml = data.img ? `<img src="${data.img}" alt="${data.title}">` : '';
-      return `
-        <div class="moment-card">
-          ${actions}${imgHtml}
-          <div class="moment-card-content">
-            <h4>${data.title}</h4>
-            <p>${data.desc || ''}</p>
-          </div>
-        </div>`;
-    }).join('');
-  } catch (e) { list.innerHTML = '<div style="color:#ff6b6b;">Ошибка загрузки</div>'; }
+function updateAccountUI(role) {
+  document.getElementById('account-avatar').textContent = role === 'albert' ? 'А' : role === 'vasilisa' ? 'В' : 'Г';
+  document.getElementById('account-name').textContent = role === 'albert' ? 'Альберт' : role === 'vasilisa' ? 'Василиса' : 'Гость';
+  document.getElementById('dev-menu-btn').classList.toggle('hidden', role === 'guest');
 }
 
-window.addMoment = async () => {
-  const title = document.getElementById('new-moment-title').value.trim();
-  const desc = document.getElementById('new-moment-desc').value.trim();
-  const img = document.getElementById('new-moment-img').value.trim();
-  if (!title) return;
-  const { db, collection, addDoc } = await getDb();
-  await addDoc(collection(db, "moments"), { title, desc, img, date: new Date().toISOString() });
-  document.getElementById('new-moment-title').value = '';
-  document.getElementById('new-moment-desc').value = '';
-  document.getElementById('new-moment-img').value = '';
-  loadMoments();
-};
-window.deleteMoment = async (id) => {
-  if (confirm("Удалить этот момент?")) {
-    const { db, doc, deleteDoc } = await getDb();
-    await deleteDoc(doc(db, "moments", id));
-    loadMoments();
-  }
-};
-window.editMoment = async (id, oldTitle, oldDesc, oldImg) => {
-  const newTitle = prompt("Заголовок:", oldTitle); if (newTitle === null) return;
-  const newDesc = prompt("Описание:", oldDesc); if (newDesc === null) return;
-  const newImg = prompt("Ссылка на фото:", oldImg); if (newImg === null) return;
-  const { db, doc, updateDoc } = await getDb();
-  await updateDoc(doc(db, "moments", id), { title: newTitle.trim(), desc: newDesc.trim(), img: newImg.trim() });
-  loadMoments();
-};
+window.toggleAccountMenu = (e) => { e.stopPropagation(); document.getElementById('account-wrapper').classList.toggle('open'); };
+document.addEventListener('click', (e) => { if (!document.getElementById('account-wrapper').contains(e.target)) document.getElementById('account-wrapper').classList.remove('open'); });
 
-// ВИКТОРИНА И РЕЗУЛЬТАТЫ
-const privateQuizData = [
-  { q: "Когда мы начали встречаться?", options: ["14 июля 2023", "14 июня 2023", "14 июля 2024", "1 сентября 2023"], correct: 0 },
-  { q: "В каком городе живёт Альберт?", options: ["Оренбург", "Мирный", "Архангельск", "Москва"], correct: 1 },
-  { q: "В каком городе живёт Василиса?", options: ["Мирный", "Оренбург", "Казань", "Самара"], correct: 1 }
+// ВИКТОРИНА
+const privateQuiz = [
+  { q: "Когда мы начали встречаться?", options: ["14 июля 2023", "14 июня 2023", "14 июля 2024"], correct: 0 },
+  { q: "Где живет Альберт?", options: ["Оренбург", "Мирный", "Москва"], correct: 1 }
 ];
-const guestQuizData = [
-  { q: "В каком городе родились Альберт и Василиса?", options: ["Оренбург", "Соль-Илецк", "Мирный", "Архангельск"], correct: 1 },
-  { q: "В какой школе они оба учились?", options: ["Школа №1", "Школа №5", "Школа №7", "Школа №3"], correct: 1 },
-  { q: "Когда они начали встречаться?", options: ["14 июля 2023", "14 июня 2023", "14 июля 2024", "1 сентября 2023"], correct: 0 }
+const guestQuiz = [
+  { q: "В каком городе родились ребята?", options: ["Оренбург", "Соль-Илецк", "Мирный"], correct: 1 },
+  { q: "В какой школе они учились?", options: ["Школа №1", "Школа №5", "Школа №7"], correct: 1 }
 ];
-let quizIndex = 0, quizScore = 0, currentQuizData = privateQuizData;
+let qIdx = 0, qScore = 0, qData = privateQuiz;
 
 function startQuiz() {
-  quizIndex = 0; quizScore = 0;
-  currentQuizData = (currentRole === 'guest') ? guestQuizData : privateQuizData;
+  qIdx = 0; qScore = 0; qData = currentRole === 'guest' ? guestQuiz : privateQuiz;
   renderQuiz();
 }
 
 function renderQuiz() {
-  const progress = document.getElementById('quiz-progress'), qEl = document.getElementById('quiz-q'), optsEl = document.getElementById('quiz-options');
-  const nameBox = document.getElementById('guest-name-box'), thanksBox = document.getElementById('guest-thanks'), restartBtn = document.getElementById('quiz-restart-btn');
-  if (!progress) return;
-  
-  nameBox.classList.add('hidden'); thanksBox.classList.add('hidden'); restartBtn.style.display = 'flex';
+  const prog = document.getElementById('quiz-progress'), qEl = document.getElementById('quiz-q'), opts = document.getElementById('quiz-options');
+  document.getElementById('guest-name-box').classList.add('hidden');
+  document.getElementById('guest-thanks').classList.add('hidden');
+  document.getElementById('quiz-restart-btn').style.display = 'flex';
 
-  if (quizIndex >= currentQuizData.length) {
-    progress.textContent = 'Результат';
-    qEl.textContent = `Правильно: ${quizScore} из ${currentQuizData.length}! 💖`;
-    optsEl.innerHTML = '';
-    if (currentRole === 'guest') { nameBox.classList.remove('hidden'); restartBtn.style.display = 'none'; }
+  if (qIdx >= qData.length) {
+    prog.textContent = 'Результат';
+    qEl.textContent = `Правильно: ${qScore} из ${qData.length}! 💖`;
+    opts.innerHTML = '';
+    if (currentRole === 'guest') {
+      document.getElementById('guest-name-box').classList.remove('hidden');
+      document.getElementById('quiz-restart-btn').style.display = 'none';
+    }
     return;
   }
 
-  progress.textContent = `Вопрос ${quizIndex + 1} / ${currentQuizData.length}`;
-  const item = currentQuizData[quizIndex]; qEl.textContent = item.q; optsEl.innerHTML = '';
+  prog.textContent = `Вопрос ${qIdx + 1} / ${qData.length}`;
+  qEl.textContent = qData[qIdx].q; opts.innerHTML = '';
   
-  item.options.forEach((opt, i) => {
+  qData[qIdx].options.forEach((opt, i) => {
     const b = document.createElement('button'); b.textContent = opt;
-    b.style.cssText = "padding: 13px 18px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; cursor: pointer; text-align: left; transition: 0.2s;";
+    b.style.cssText = "padding: 13px 18px; font-size: 14px; color: var(--text-primary); background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; cursor: pointer; text-align: left; margin-bottom: 8px;";
     b.onclick = () => {
-      if (b.disabled) return; [...optsEl.children].forEach(c => c.disabled = true);
-      if (i === item.correct) { b.style.background = 'rgba(80, 200, 120, 0.25)'; quizScore++; }
-      else { b.style.background = 'rgba(220, 80, 80, 0.25)'; optsEl.children[item.correct].style.background = 'rgba(80, 200, 120, 0.25)'; }
-      setTimeout(() => { quizIndex++; renderQuiz(); }, 1100);
+      if (b.disabled) return; [...opts.children].forEach(c => c.disabled = true);
+      if (i === qData[qIdx].correct) { b.style.background = 'rgba(80, 200, 120, 0.25)'; qScore++; }
+      else { b.style.background = 'rgba(220, 80, 80, 0.25)'; opts.children[qData[qIdx].correct].style.background = 'rgba(80, 200, 120, 0.25)'; }
+      setTimeout(() => { qIdx++; renderQuiz(); }, 1100);
     };
-    optsEl.appendChild(b);
+    opts.appendChild(b);
   });
 }
 
 window.submitGuestName = async () => {
   const name = document.getElementById('guest-name-input').value.trim();
-  if (!name) { alert("Пожалуйста, введите ваше имя!"); return; }
-  
+  if (!name) return alert("Введи имя!");
   document.getElementById('guest-name-box').classList.add('hidden');
   document.getElementById('guest-thanks').classList.remove('hidden');
   document.getElementById('quiz-restart-btn').style.display = 'flex';
-  document.getElementById('guest-thanks-text').innerHTML = `Спасибо, <b>${name}</b>!<br>Результат: <b>${quizScore} из ${currentQuizData.length}</b>.`;
+  document.getElementById('guest-thanks-text').innerHTML = `Спасибо, <b>${name}</b>!<br>Твой результат: <b>${qScore} из ${qData.length}</b>.`;
   
   try {
     const { db, collection, addDoc } = await getDb();
-    await addDoc(collection(db, "quiz_results"), { name, score: quizScore, total: currentQuizData.length, date: new Date().toLocaleString('ru-RU') });
-  } catch (e) {}
+    await addDoc(collection(db, "quiz_results"), { name, score: qScore, total: qData.length, date: new Date().toLocaleString('ru-RU') });
+  } catch(e) {}
 };
 
 async function loadResults() {
-  const list = document.getElementById('results-list');
-  if (!list) return;
-  list.innerHTML = '<div style="text-align: center; opacity: 0.5;">Загрузка...</div>';
+  const list = document.getElementById('results-list'); if (!list) return;
+  list.innerHTML = 'Загрузка...';
   try {
     const { db, collection, getDocs, query, orderBy } = await getDb();
     const snap = await getDocs(query(collection(db, "quiz_results"), orderBy("date", "desc")));
-    if (snap.empty) { list.innerHTML = '<div style="text-align: center; opacity: 0.5; font-style: italic;">Пока никто не проходил.</div>'; return; }
-    list.innerHTML = snap.docs.map(doc => {
-      const data = doc.data();
-      return `<div class="result-item"><div><div class="result-name">${data.name}</div><div class="result-date">${data.date}</div></div><div class="result-score">${data.score} / ${data.total}</div></div>`;
+    list.innerHTML = snap.empty ? 'Пока никто не проходил.' : snap.docs.map(d => {
+      const data = d.data();
+      return `<div style="background:var(--card-bg); padding:15px; border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between;"><div>${data.name}<br><small style="opacity:0.5;">${data.date}</small></div><div><b>${data.score}/${data.total}</b></div></div>`;
     }).join('');
-  } catch (e) { list.innerHTML = '<div style="color:#ff6b6b;">Ошибка загрузки</div>'; }
+  } catch(e) { list.innerHTML = 'Ошибка загрузки'; }
 }
 
-// ==========================================
-// 14. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
-// ==========================================
-async function init() {
-  loadSettings();
-  guestName = localStorage.getItem('guestName') || '';
-  
-  // Статистика
-  let totalVisits = parseInt(localStorage.getItem('totalVisits') || '0') + 1;
-  localStorage.setItem('totalVisits', totalVisits.toString());
-  if (!localStorage.getItem('sessionId')) {
-    localStorage.setItem('sessionId', Math.random().toString(36).substr(2, 9));
-    let uniqueVisitors = parseInt(localStorage.getItem('uniqueVisitors') || '0') + 1;
-    localStorage.setItem('uniqueVisitors', uniqueVisitors.toString());
-  }
-
-  renderReasons();
-  updateCounter();
-  setInterval(updateCounter, 1000);
-  
-  if (localStorage.getItem('isGuest') === 'true') {
-    loginScreen.classList.add('hidden'); mainContent.classList.remove('hidden');
-    setRoleUI('guest');
-    if (settings.animations) startDecorations();
-    if (!localStorage.getItem('welcomeShown')) {
-      setTimeout(() => { showWelcome(); localStorage.setItem('welcomeShown', 'true'); }, 1000);
-    }
-    return;
-  }
-
+// ПЛАНЫ И МОМЕНТЫ
+async function loadPlans() {
+  const list = document.getElementById('plans-list'); if (!list) return;
+  list.innerHTML = 'Загрузка...';
   try {
-    const { auth, onAuthStateChanged } = await getAuthModule();
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        localStorage.removeItem('isGuest');
-        loginScreen.classList.add('hidden'); mainContent.classList.remove('hidden');
-        let role = 'guest';
-        if (user.email === 'albert@gmail.com') role = 'albert';
-        else if (user.email === 'vasilisa@gmail.com') role = 'vasilisa';
-        setRoleUI(role);
-        if (settings.animations) startDecorations();
-      } else if (localStorage.getItem('isGuest') === 'true') {
-        loginScreen.classList.add('hidden'); mainContent.classList.remove('hidden');
-        setRoleUI('guest');
-        if (settings.animations) startDecorations();
-      } else {
-        loginScreen.classList.remove('hidden'); mainContent.classList.add('hidden');
-      }
-    });
-  } catch(e) { console.error("Ошибка инициализации Firebase", e); }
+    const { db, collection, getDocs, query, orderBy } = await getDb();
+    const snap = await getDocs(query(collection(db, "plans"), orderBy("date", "asc")));
+    list.innerHTML = snap.empty ? 'Список пуст.' : snap.docs.map(d => {
+      const data = d.data();
+      const actions = currentRole !== 'guest' ? `<div class="plan-actions"><button onclick="editPlan('${d.id}', '${data.text.replace(/'/g, "\\'")}', event)">✏️</button><button onclick="deletePlan('${d.id}', event)">🗑️</button></div>` : '';
+      return `<div class="plan-item ${data.completed ? 'done' : ''}" onclick="togglePlan('${d.id}', ${data.completed}, event)"><div style="display:flex; gap:10px; align-items:center;"><div class="plan-checkbox"></div><div class="plan-text">${data.text}</div></div>${actions}</div>`;
+    }).join('');
+  } catch(e) {}
 }
 
+window.addPlan = async () => {
+  const input = document.getElementById('new-plan-input'); if (!input.value.trim()) return;
+  const { db, collection, addDoc } = await getDb();
+  await addDoc(collection(db, "plans"), { text: input.value.trim(), completed: false, date: new Date().toISOString() });
+  input.value = ''; loadPlans();
+};
+
+window.togglePlan = async (id, status, e) => {
+  if (e) e.stopPropagation(); if (currentRole === 'guest') return;
+  const { db, doc, updateDoc } = await getDb();
+  await updateDoc(doc(db, "plans", id), { completed: !status }); loadPlans();
+};
+
+window.deletePlan = async (id, e) => {
+  e.stopPropagation(); if (confirm("Удалить?")) {
+    const { db, doc, deleteDoc } = await getDb();
+    await deleteDoc(doc(db, "plans", id)); loadPlans();
+  }
+};
+
+window.editPlan = async (id, oldText, e) => {
+  e.stopPropagation(); const newText = prompt("Редактировать:", oldText);
+  if (newText && newText.trim()) {
+    const { db, doc, updateDoc } = await getDb();
+    await updateDoc(doc(db, "plans", id), { text: newText.trim() }); loadPlans();
+  }
+};
+
+async function loadMoments() {
+  const list = document.getElementById('moments-list'); if (!list) return;
+  list.innerHTML = 'Загрузка...';
+  try {
+    const { db, collection, getDocs, query, orderBy } = await getDb();
+    const snap = await getDocs(query(collection(db, "moments"), orderBy("date", "desc")));
+    list.innerHTML = snap.empty ? 'Пока нет моментов.' : snap.docs.map(d => {
+      const data = d.data();
+      const actions = currentRole !== 'guest' ? `<div class="moment-actions"><button onclick="deleteMoment('${d.id}')">🗑️</button></div>` : '';
+      return `<div class="moment-card">${actions}${data.img ? `<img src="${data.img}">` : ''}<div class="moment-card-content"><h4 style="color:var(--accent-pink); margin-bottom:5px;">${data.title}</h4><p style="font-size:13px; opacity:0.8;">${data.desc || ''}</p></div></div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+window.addMoment = async () => {
+  const t = document.getElementById('new-moment-title').value.trim();
+  const d = document.getElementById('new-moment-desc').value.trim();
+  const i = document.getElementById('new-moment-img').value.trim();
+  if (!t) return;
+  const { db, collection, addDoc } = await getDb();
+  await addDoc(collection(db, "moments"), { title: t, desc: d, img: i, date: new Date().toISOString() });
+  document.getElementById('new-moment-title').value = '';
+  document.getElementById('new-moment-desc').value = '';
+  document.getElementById('new-moment-img').value = '';
+  loadMoments();
+};
+
+window.deleteMoment = async (id) => {
+  if (confirm("Удалить?")) {
+    const { db, doc, deleteDoc } = await getDb();
+    await deleteDoc(doc(db, "moments", id)); loadMoments();
+  }
+};
+
+// ИНИЦИАЛИЗАЦИЯ
+async function init() {
+  if (localStorage.getItem('isGuest') === 'true') {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('main-content').classList.remove('hidden');
+    setRoleUI('guest'); updateAccountUI('guest');
+  } else {
+    try {
+      const { auth, onAuthStateChanged } = await getAuthModule();
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          document.getElementById('login-screen').classList.add('hidden');
+          document.getElementById('main-content').classList.remove('hidden');
+          let role = user.email === 'albert@gmail.com' ? 'albert' : user.email === 'vasilisa@gmail.com' ? 'vasilisa' : 'guest';
+          setRoleUI(role); updateAccountUI(role);
+        } else {
+          document.getElementById('login-screen').classList.remove('hidden');
+          document.getElementById('main-content').classList.add('hidden');
+        }
+      });
+    } catch(e) {}
+  }
+}
 init();
 
-// Гостевые модалки
-window.skipGuestIntro = () => { guestName = 'Гость'; localStorage.setItem('guestName', guestName); closeGuestIntro(); showWelcome(); };
-window.submitGuestIntro = () => { const name = document.getElementById('guest-intro-name').value.trim(); if (!name) return showToast('Введи имя!', 'error'); guestName = name; localStorage.setItem('guestName', guestName); closeGuestIntro(); showWelcome(); };
-window.closeGuestIntro = () => { document.getElementById('guest-intro-modal').classList.remove('open'); };
-window.showWelcome = () => {
-  const msg = document.getElementById('welcome-message');
-  if (msg) msg.innerHTML = `Рады видеть тебя, <b>${guestName || 'Гость'}</b>! 🎉<br><br>Здесь ты найдёшь нашу историю и планы. Приятного просмотра!`;
-  document.getElementById('welcome-modal').classList.add('open');
-  updateAccountUI('guest');
-};
-window.closeWelcome = () => { document.getElementById('welcome-modal').classList.remove('open'); };
+// НАСТРОЙКИ (УПРОЩЕННО)
+window.openSettings = () => document.getElementById('settings-modal').classList.add('open');
+window.closeSettings = () => document.getElementById('settings-modal').classList.remove('open');
+window.setTheme = (theme) => { document.documentElement.setAttribute('data-theme', theme); showToast('Тема изменена', 'info'); };
 
-// ==========================================
-// 15. МЕНЮ РАЗРАБОТЧИКА
-// ==========================================
-window.openDevMenu = () => { document.getElementById('account-wrapper').classList.remove('open'); document.getElementById('dev-modal').classList.add('open'); loadDevStats(); };
-window.closeDevMenu = () => { document.getElementById('dev-modal').classList.remove('open'); };
-
-function loadDevStats() {
-  document.getElementById('dev-total-visits').textContent = localStorage.getItem('totalVisits') || '0';
-  document.getElementById('dev-online-users').textContent = '1';
-  document.getElementById('dev-unique-visitors').textContent = localStorage.getItem('uniqueVisitors') || '0';
-  document.getElementById('dev-total-donations').textContent = donationsList.length;
-  document.getElementById('dev-total-amount').textContent = donationsList.reduce((sum, d) => sum + (d.amount || 0), 0) + '₽';
-  
-  const list = document.getElementById('dev-donator-list');
-  if (donationsList.length === 0) {
-    list.innerHTML = '<div style="text-align: center; opacity: 0.5; padding: 20px;">Пока нет донатов</div>';
-  } else {
-    list.innerHTML = donationsList.slice().reverse().map(d => `
-      <div class="dev-donator-item">
-        <div class="dev-donator-info">
-          <div class="dev-donator-name">${d.name || 'Аноним'}</div>
-          <div class="dev-donator-date">${d.date || '—'}</div>
-        </div>
-        <div class="dev-donator-amount">${d.amount || 0}₽</div>
-      </div>
-    `).join('');
-  }
+function showToast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t); setTimeout(() => t.remove(), 3000);
 }
 
 window.fireworks = function(e) {
-  const colors = ['#ff9ecb', '#c58fff', '#ffd166', '#8fd3ff'];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 30; i++) {
     const p = document.createElement('div'); p.className = 'spark';
-    const angle = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 140;
-    p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;background:${colors[Math.floor(Math.random() * colors.length)]};--dx:${Math.cos(angle) * dist}px;--dy:${Math.sin(angle) * dist}px`;
+    p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;background:#ff9ecb;--dx:${(Math.random()-0.5)*200}px;--dy:${(Math.random()-0.5)*200}px`;
     document.body.appendChild(p); setTimeout(() => p.remove(), 1200);
   }
 };
